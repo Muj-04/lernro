@@ -538,12 +538,18 @@ function NoteCard({
         </span>
       )}
 
-      <p style={{
-        margin: 0, fontSize: 13, fontWeight: 600,
-        color: cat ? cat.text : 'var(--text-1)',
-        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-      }}>
-        {entry.title}
+      {/* The whole card goes to the note for a mouse; this button does it
+          for a keyboard or a screen reader. */}
+      <p style={{ margin: 0, minWidth: 0 }}>
+        <button
+          type="button"
+          className="text-button"
+          onClick={(e) => { e.stopPropagation(); onClick(); }}
+          aria-label={`Go to note: ${entry.title}`}
+          style={{ fontSize: 13, fontWeight: 600, color: cat ? cat.text : 'var(--text-1)' }}
+        >
+          {entry.title}
+        </button>
       </p>
 
       {entry.body && (
@@ -656,11 +662,16 @@ function VoiceCard({
         <Mic size={13} />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{
-          margin: 0, fontSize: 12.5, fontWeight: 500, color: 'var(--text-1)',
-          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-        }}>
-          {entry.preview}
+        <p style={{ margin: 0, minWidth: 0 }}>
+          <button
+            type="button"
+            className="text-button"
+            onClick={(e) => { e.stopPropagation(); onClick(); }}
+            aria-label={`Go to voice note: ${entry.preview}`}
+            style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-1)' }}
+          >
+            {entry.preview}
+          </button>
         </p>
         <p style={{ margin: '2px 0 0', fontSize: 10.5, color: 'var(--text-3)' }}>
           {entry.pageLabel} · {timeAgo(entry.timestamp)} · {formatDuration(entry.duration)}

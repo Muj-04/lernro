@@ -15,6 +15,7 @@ import type { LibraryDocument } from '@/lib/supabase/db';
 import { setPendingReopenFile } from '@/lib/pendingReopenFile';
 import { displayDocumentName } from '@/lib/documentName';
 import { useAuthGuard } from '@/hooks/useAuthGuard';
+import { pressable } from '@/lib/a11y';
 
 /**
  * Library page — Figma-matched redesign.
@@ -379,11 +380,19 @@ function DocCard({
 
       {/* Body */}
       <div style={{ padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: 7 }}>
-        <p style={{
-          margin: 0, fontSize: 13.5, fontWeight: 600, color: 'var(--text-1)',
-          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-        }}>
-          {doc.name}
+        {/* The whole card opens the document for a mouse; this button is how a
+            keyboard or a screen reader opens it. */}
+        <p style={{ margin: 0, minWidth: 0 }}>
+          <button
+            type="button"
+            className="text-button"
+            onClick={(e) => { e.stopPropagation(); onOpen(doc); }}
+            aria-label={`Open ${doc.name}`}
+            title={doc.name}
+            style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-1)' }}
+          >
+            {doc.name}
+          </button>
         </p>
 
         <p style={{
@@ -507,11 +516,17 @@ function DocRow({
 
       {/* Title + metadata */}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{
-          margin: 0, fontSize: 13.5, fontWeight: 600, color: 'var(--text-1)',
-          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-        }}>
-          {doc.name}
+        <p style={{ margin: 0, minWidth: 0 }}>
+          <button
+            type="button"
+            className="text-button"
+            onClick={(e) => { e.stopPropagation(); onOpen(doc); }}
+            aria-label={`Open ${doc.name}`}
+            title={doc.name}
+            style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-1)' }}
+          >
+            {doc.name}
+          </button>
         </p>
         <p style={{
           margin: '2px 0 0', display: 'flex', alignItems: 'center', gap: 6,
@@ -926,8 +941,7 @@ export default function LibraryPage() {
               {filterTag ? filterTag : filterFavorites ? 'Favorites' : 'Filter by Tag'}
               {(filterTag || filterFavorites) && (
                 <span
-                  role="button"
-                  tabIndex={0}
+                  {...pressable(() => { setFilterTag(null); setFilterFavorites(false); })}
                   onClick={(e) => { e.stopPropagation(); setFilterTag(null); setFilterFavorites(false); }}
                   style={{ display: 'inline-flex', marginLeft: 2, cursor: 'pointer', opacity: 0.8 }}
                   aria-label="Clear filter"

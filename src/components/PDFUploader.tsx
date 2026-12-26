@@ -3,6 +3,14 @@ import { useCallback, useRef, useState } from 'react';
 import { Upload, FileText } from 'lucide-react';
 import { validatePdfOrPptx } from '@/lib/fileValidation';
 
+// Hidden from the eye, not from the keyboard or a screen reader: an input with
+// "display: none" cannot be focused, so the file dialog could only be opened
+// with a pointer.
+const VISUALLY_HIDDEN: React.CSSProperties = {
+  position: 'absolute', width: 1, height: 1, padding: 0, margin: -1,
+  overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0, opacity: 0,
+};
+
 interface Props {
   onFilesAdded: (files: File[]) => void;
   compact?: boolean;
@@ -11,6 +19,7 @@ interface Props {
 export default function PDFUploader({ onFilesAdded, compact = false }: Props) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [inputFocused, setInputFocused] = useState(false);
   const dragCounter = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -47,6 +56,8 @@ export default function PDFUploader({ onFilesAdded, compact = false }: Props) {
     return (
       <label
         style={{
+          position: 'relative',
+          outline: inputFocused ? '2px solid var(--accent)' : 'none', outlineOffset: 2,
           display: 'inline-flex', alignItems: 'center', gap: 6,
           padding: '5px 10px',
           borderRadius: 4,
@@ -72,12 +83,14 @@ export default function PDFUploader({ onFilesAdded, compact = false }: Props) {
           transform: 'scale(1)',
         })}
       >
-        <Upload size={12} />
+        <Upload size={12} aria-hidden />
         Add file
         <input
           type="file"
           accept=".pdf,.pptx"
-          multiple style={{ display: 'none' }}
+          multiple style={VISUALLY_HIDDEN}
+          onFocus={(e) => setInputFocused(e.target.matches(':focus-visible'))}
+          onBlur={() => setInputFocused(false)}
           onChange={(e) => { void handleFiles(e.target.files); e.target.value = ''; }}
         />
       </label>
@@ -92,6 +105,14 @@ export default function PDFUploader({ onFilesAdded, compact = false }: Props) {
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       onClick={() => inputRef.current?.click()}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        inputRef.current?.click();
+      }}
+      aria-label="Add files: drop them here or press Enter to browse. PDF and PPTX, up to 50 MB."
       style={{
         display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center',
@@ -129,7 +150,7 @@ export default function PDFUploader({ onFilesAdded, compact = false }: Props) {
       </div>
 
       {uploadError && (
-        <p style={{ fontSize: 12, color: 'var(--red, #ef4444)', margin: 0, textAlign: 'center' }}>
+        <p role="alert" style={{ fontSize: 12, color: 'var(--red, #ef4444)', margin: 0, textAlign: 'center' }}>
           {uploadError}
         </p>
       )}
@@ -139,6 +160,8 @@ export default function PDFUploader({ onFilesAdded, compact = false }: Props) {
         type="file"
         accept=".pdf,.pptx"
         multiple style={{ display: 'none' }}
+        tabIndex={-1}
+        aria-hidden
         onClick={(e) => e.stopPropagation()}
         onChange={(e) => { void handleFiles(e.target.files); e.target.value = ''; }}
       />

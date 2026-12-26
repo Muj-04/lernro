@@ -1,5 +1,6 @@
 'use client';
 import { useRef } from 'react';
+import { pressable } from '@/lib/a11y';
 import { Mic, ChevronUp } from 'lucide-react';
 import VoiceNoteRecorder from './VoiceNoteRecorder';
 import VoiceNoteList from './VoiceNoteList';
@@ -69,6 +70,9 @@ export default function VoiceNotesSheet({
         onClick={onToggle}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
+        {...pressable(onToggle)}
+        aria-expanded={isOpen}
+        aria-label="Voice notes"
         style={{ cursor: 'pointer' }}
       >
         {/* Handle */}
