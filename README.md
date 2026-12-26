@@ -141,7 +141,8 @@ Notable migration-backed designs include:
 
 [`supabase/migrations`](./supabase/migrations) starts with `20261128000000_baseline_schema.sql`, a full snapshot of production (tables, constraints, indexes, functions, triggers, RLS policies, grants, storage buckets and policies, realtime publication, cron jobs). Every later change is a new migration file after it. The 41 earlier files are kept for history in [`supabase/migrations_archive`](./supabase/migrations_archive); do not run them.
 
-- **New database (Postgres 17+, e.g. a new Supabase project):** apply the migrations in order (`supabase db push`, or paste them into the SQL editor), then schedule the recording worker once with `SELECT public.schedule_recording_worker('https://<project-ref>.supabase.co');`.
+- **New database (Postgres 17+, e.g. a new Supabase project):** apply the migrations in order (`supabase db push`, or paste them into the SQL editor), then deploy the two Edge Functions (`supabase functions deploy recording-worker --no-verify-jwt` and `supabase functions deploy room-cleanup --no-verify-jwt`; both check a database-generated token themselves) and schedule each once with `SELECT public.schedule_recording_worker('https://<project-ref>.supabase.co');` and `SELECT public.schedule_room_cleanup('https://<project-ref>.supabase.co');`.
+- **Scheduled clean-up:** save receipts older than 30 days are removed every night (`studysync-purge-save-receipts`). A study room that ended more than a day ago is removed every hour by the `room-cleanup` function (`studysync-room-cleanup`): its file in Storage first, then the room and everything in it.
 - **Existing production or staging:** the baseline describes what is already there, so it is recorded as applied, never run:
 
   ```sql

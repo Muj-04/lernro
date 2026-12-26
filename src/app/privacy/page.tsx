@@ -112,6 +112,10 @@ export default function PrivacyPage() {
         <li>You can delete single items (a document, a note, a post, a comment) at any time.</li>
         <li>You can delete your account in Settings. This deletes your account and your content.</li>
         <li>
+          A study room cannot be opened again after it ends. One day later we delete the room, the document that
+          was shared in it and what was drawn in it.
+        </li>
+        <li>
           We make an encrypted backup every night and keep each one for about 30 days. Deleted data can stay in
           those backups until they are removed.
         </li>
