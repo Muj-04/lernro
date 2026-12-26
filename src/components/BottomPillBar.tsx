@@ -9,7 +9,7 @@ import {
 import type { Tool, PenType } from '@/lib/drawing';
 import { PRESET_COLORS } from '@/lib/drawing';
 import DragScrubber from './DragScrubber';
-import { toolbarScale } from '@/lib/screenLayout';
+import { toolbarScale, toolbarWraps } from '@/lib/screenLayout';
 import type { PDFPageImage } from '@/types';
 import { compressImageToDataUrl } from '@/lib/compressImage';
 
@@ -251,7 +251,7 @@ function Popover({ children }: { children: React.ReactNode }) {
       style={{
         position: 'absolute', left: 0,
         bottom: '100%', marginBottom: 8,
-        minWidth: 220,
+        minWidth: 220, maxWidth: 'calc(100vw - 24px)',
         background: 'var(--bg-float)',
         backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)',
         border: '1px solid var(--bg-float-border)',
@@ -396,6 +396,8 @@ export default function BottomPillBar({
   // button stays on screen.
   const pillRef = useRef<HTMLDivElement>(null);
   const [fitScale, setFitScale] = useState(1);
+  // On a phone the bar breaks into rows instead of shrinking.
+  const [wrapRows, setWrapRows] = useState(false);
   useEffect(() => {
     const pill = pillRef.current;
     if (!pill || typeof ResizeObserver === 'undefined') return;
@@ -410,6 +412,10 @@ export default function BottomPillBar({
         watched = space;
         observer.observe(space);
       }
+      // Rows are decided from the space alone, never from the bar's own width,
+      // so breaking into rows cannot flip the decision back.
+      if (toolbarWraps(space.clientWidth)) { setWrapRows(true); setFitScale(1); return; }
+      setWrapRows(false);
       setFitScale(toolbarScale(pill!.offsetWidth, space.clientWidth));
     }
     observer.observe(pill);
@@ -500,15 +506,16 @@ export default function BottomPillBar({
           transform: fitScale < 1 ? `translateX(-50%) scale(${fitScale})` : 'translateX(-50%)',
           transformOrigin: 'bottom center',
           width: 'max-content',
+          maxWidth: wrapRows ? 'calc(100% - 16px)' : undefined,
           zIndex: 30,
-          display: 'flex', alignItems: 'center', gap: 2,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2,
           padding: '5px 6px',
           background: 'var(--bg-float)',
           backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)',
           border: '1px solid var(--bg-float-border)',
           boxShadow: 'var(--shadow-float)',
-          borderRadius: 9999,
-          flexWrap: 'nowrap',
+          borderRadius: wrapRows ? 22 : 9999,
+          flexWrap: wrapRows ? 'wrap' : 'nowrap',
         }}
       >
         {/* Cursor / select — first so it reads as the default "exit any tool" */}
@@ -527,7 +534,7 @@ export default function BottomPillBar({
         />
 
         {/* Draw */}
-        <div data-draw-trigger style={{ position: 'relative' }}>
+        <div data-draw-trigger style={{ position: wrapRows ? 'static' : 'relative' }}>
           <SplitPillButton
             label="Draw"
             icon={<Pencil size={15} strokeWidth={1.8} />}
@@ -622,7 +629,7 @@ export default function BottomPillBar({
         </div>
 
         {/* Highlight */}
-        <div data-highlight-trigger style={{ position: 'relative' }}>
+        <div data-highlight-trigger style={{ position: wrapRows ? 'static' : 'relative' }}>
           <SplitPillButton
             label="Highlight"
             icon={<Highlighter size={15} strokeWidth={1.8} />}
@@ -664,7 +671,7 @@ export default function BottomPillBar({
         />
 
         {/* Image */}
-        <div data-image-trigger style={{ position: 'relative' }}>
+        <div data-image-trigger style={{ position: wrapRows ? 'static' : 'relative' }}>
           <PillButton
             label="Add to document"
             icon={<ImagePlus size={15} strokeWidth={1.8} />}
@@ -680,7 +687,7 @@ export default function BottomPillBar({
               style={{
                 position: 'absolute', left: 0,
                 bottom: '100%', marginBottom: 8,
-                minWidth: 180,
+                minWidth: 180, maxWidth: 'calc(100vw - 24px)',
                 background: 'var(--bg-float)',
                 backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)',
                 border: '1px solid var(--bg-float-border)',

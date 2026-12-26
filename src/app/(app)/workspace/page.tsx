@@ -43,7 +43,7 @@ import PDFScrollViewer from '@/components/PDFScrollViewer';
 import PPTXViewer from '@/components/PPTXViewer';
 import BlankPageCanvas from '@/components/BlankPageCanvas';
 import SidebarThumbnails from '@/components/SidebarThumbnails';
-import DocTabsBar from '@/components/DocTabsBar';
+import DocTabsBar, { DOC_TABS_STACKED_HEIGHT } from '@/components/DocTabsBar';
 import RightPanelTabs from '@/components/RightPanelTabs';
 import NotesTabContent from '@/components/NotesTabContent';
 import AIAssistantTabContent from '@/components/AIAssistantTabContent';
@@ -1365,12 +1365,15 @@ export default function WorkspacePage() {
   // useSinglePageMode (step 3, declared above near useUndoClear).
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Where an open side panel sits when it opens over the page. Phones: fixed
-  // under the app's top bar and this page's header. Tablets: inside the
-  // workspace row, so the main menu stays visible beside it.
-  const overlayBox = isMobile
-    ? { position: 'fixed' as const, top: 104, bottom: 0 }
-    : { position: 'absolute' as const, top: 0, bottom: 0 };
+  // Where an open side panel sits when it opens over the page: inside the
+  // workspace row, on phones and tablets alike. On a tablet the main menu stays
+  // visible beside it. On a phone the panel is nearly as wide as the screen, so
+  // it starts under the two rows of tabs and tools: the button that opened the
+  // tools is then still there to close them. (Phones used to say "fixed, 104 px
+  // from the top", but the row keeps a transform from its fade-in, so that was
+  // measured from the row and the panel started 104 px too low.)
+  const overlayTop = isMobile && documents.length > 0 ? DOC_TABS_STACKED_HEIGHT : 0;
+  const overlayBox = { position: 'absolute' as const, top: overlayTop, bottom: 0 };
 
   return (
     <div
@@ -1686,6 +1689,7 @@ export default function WorkspacePage() {
               onSelect={setActiveDocument}
               onRemove={handleCloseDocumentTab}
               onReorder={handleReorderDocuments}
+              stacked={isMobile}
               rightSlot={
                 /* Per-document tool strip — relocated from the top header.
                    Renders inside the DocTabsBar row so the only top chrome

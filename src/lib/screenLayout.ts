@@ -38,10 +38,23 @@ export const TOOLBAR_SIDE_MARGIN = 16;
 export const TOOLBAR_MIN_SCALE = 0.6;
 
 /**
+ * In a space narrower than this (a phone, an iPad app at a third of the
+ * screen) the tool bar would have to shrink to under about 0.85, and at 0.6 a
+ * button is 21 px: too small for a finger. There it breaks into rows instead
+ * and its buttons keep their size.
+ */
+export const TOOLBAR_WRAP_BELOW = 560;
+
+/** The tool bar breaks into rows instead of shrinking. */
+export function toolbarWraps(availableWidth: number): boolean {
+  return availableWidth > 0 && availableWidth < TOOLBAR_WRAP_BELOW;
+}
+
+/**
  * How much the floating tool bar is scaled so all of its buttons fit the space
- * it has. 1 when it fits. The bar is about 631 px wide and cannot wrap or
- * scroll (its pop-up menus hang from it), so in a narrower space its last
- * buttons used to be cut off.
+ * it has. 1 when it fits. The bar is about 631 px wide, so in a narrower space
+ * its last buttons used to be cut off. (In a much narrower space it breaks into
+ * rows: see toolbarWraps.)
  */
 export function toolbarScale(naturalWidth: number, availableWidth: number): number {
   const room = availableWidth - TOOLBAR_SIDE_MARGIN * 2;

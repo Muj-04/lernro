@@ -84,10 +84,12 @@ export default function PDFUploader({ onFilesAdded, compact = false }: Props) {
         })}
       >
         <Upload size={12} aria-hidden />
-        Add file
+        {/* On a phone only the icon shows (see .doc-tools-stacked); the input keeps the name. */}
+        <span className="add-file-text">Add file</span>
         <input
           type="file"
           accept=".pdf,.pptx"
+          aria-label="Add file"
           multiple style={VISUALLY_HIDDEN}
           onFocus={(e) => setInputFocused(e.target.matches(':focus-visible'))}
           onBlur={() => setInputFocused(false)}

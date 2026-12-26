@@ -43,10 +43,23 @@ interface Props {
    * that used to clutter the top header.
    */
   rightSlot?:       ReactNode;
+  /**
+   * Phones: the tabs get a row of their own and the tools go in a second row.
+   * In one row the tools (about 420 px) left no room for a single tab on a
+   * 390 px screen, and the last tool was off the screen.
+   */
+  stacked?:         boolean;
 }
 
+/**
+ * Height of the bar on a phone, where it is two rows: tabs 40, tools 45 with
+ * the line above them, and the line under the bar. The workspace opens its
+ * side panels under it, so the button that closes the tools stays in reach.
+ */
+export const DOC_TABS_STACKED_HEIGHT = 86;
+
 export default function DocTabsBar({
-  documents, activeDocumentId, onSelect, onRemove, onReorder, rightSlot,
+  documents, activeDocumentId, onSelect, onRemove, onReorder, rightSlot, stacked = false,
 }: Props) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const sensors = useSensors(
@@ -83,11 +96,12 @@ export default function DocTabsBar({
     <div
       style={{
         display: 'flex', alignItems: 'stretch',
+        flexDirection: stacked ? 'column' : 'row',
         // 44px (vs. tabs' own 40px) gives the 42px-tall HdrBtn icons in
         // the optional right slot 1px of breathing room top + bottom. Tabs
         // still anchor flex-end so the active-tab underline lines up with
         // the borderBottom.
-        height: 44, flexShrink: 0,
+        height: stacked ? DOC_TABS_STACKED_HEIGHT : 44, flexShrink: 0,
         borderBottom: '1px solid var(--border-subtle)',
         background: 'var(--bg-app)',
       }}
@@ -97,9 +111,10 @@ export default function DocTabsBar({
         role="tablist"
         aria-label="Open documents"
         style={{
-          flex: 1, minWidth: 0,
+          flex: stacked ? 'none' : 1, minWidth: 0,
+          height: stacked ? 40 : undefined,
           display: 'flex', alignItems: 'flex-end', gap: 2,
-          padding: '0 16px',
+          padding: stacked ? '0 8px' : '0 16px',
           overflowX: 'auto', overflowY: 'hidden',
         }}
       >
@@ -138,7 +153,13 @@ export default function DocTabsBar({
           escape the row downward without being clipped. */}
       {rightSlot && (
         <div
-          style={{
+          className={stacked ? 'doc-tools-stacked' : undefined}
+          style={stacked ? {
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            gap: 2, padding: '0 8px', flex: 1,
+            borderTop: '1px solid var(--border-subtle)',
+            minWidth: 0,
+          } : {
             display: 'flex', alignItems: 'center',
             gap: 2, padding: '0 10px',
             borderLeft: '1px solid var(--border-subtle)',
