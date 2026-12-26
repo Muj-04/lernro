@@ -6,7 +6,7 @@ import {
   DndContext, closestCenter, DragOverlay,
   MouseSensor, TouchSensor, KeyboardSensor,
   useSensor, useSensors,
-  type DragStartEvent, type DragEndEvent,
+  type DragStartEvent, type DragEndEvent, type DraggableAttributes,
 } from '@dnd-kit/core';
 import {
   SortableContext, sortableKeyboardCoordinates,
@@ -52,7 +52,13 @@ export default function DocTabsBar({
   const sensors = useSensors(
     useSensor(MouseSensor,    { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor,    { activationConstraint: { delay: 200, tolerance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    // Space picks a tab up and drops it; Enter is left alone so that it opens
+    // the tab (by default Enter also starts a drag, and a keyboard could then
+    // never switch documents).
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter', 'Tab'] },
+    }),
   );
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -155,20 +161,23 @@ function SortableTab({
   onSelect: (id: string) => void; onRemove: (id: string) => void;
 }) {
   const {
-    attributes, listeners, setNodeRef,
+    attributes, listeners, setNodeRef, setActivatorNodeRef,
     transform, transition, isDragging,
   } = useSortable({ id: doc.id });
 
+  // The pointer can drag the tab from anywhere on it (the listeners sit on the
+  // wrapper). The keyboard works on the tab button inside: it is the element
+  // that takes focus, and the only one from which Space starts a drag.
   return (
     <div
       ref={setNodeRef}
+      role="presentation"
       style={{
         transform: CSS.Transform.toString(transform),
         transition: transition ?? undefined,
         opacity: isDragging ? 0 : 1,
         display: 'flex', alignItems: 'stretch',
       }}
-      {...attributes}
       {...listeners}
     >
       <TabVisual
@@ -176,6 +185,8 @@ function SortableTab({
         isActive={isActive}
         onClick={() => onSelect(doc.id)}
         onClose={() => onRemove(doc.id)}
+        tabRef={setActivatorNodeRef}
+        tabAttributes={attributes}
       />
     </div>
   );
@@ -184,18 +195,19 @@ function SortableTab({
 // ── Visual (also reused for the drag overlay) ─────────────────────────────────
 
 function TabVisual({
-  doc, isActive, onClick, onClose,
+  doc, isActive, onClick, onClose, tabRef, tabAttributes,
 }: {
   doc: PDFDocument;
   isActive: boolean;
   onClick?: () => void;
   onClose?: () => void;
+  tabRef?: (element: HTMLElement | null) => void;
+  tabAttributes?: DraggableAttributes;
 }) {
   const Icon = doc.type === 'pptx' ? Presentation : FileText;
   return (
     <div
-      role="tab"
-      aria-selected={isActive}
+      role="presentation"
       className="group"
       onClick={onClick}
       style={{
@@ -217,22 +229,45 @@ function TabVisual({
         if (!isActive) (e.currentTarget as HTMLElement).style.background = 'transparent';
       }}
     >
-      <Icon
-        size={13}
+      {/* The tab itself: a real button, so Tab reaches it and Enter opens the
+          document. Its click reaches the handler on the row above. */}
+      <button
+        type="button"
+        ref={tabRef}
+        {...tabAttributes}
+        role="tab"
+        aria-selected={isActive}
+        aria-pressed={undefined}
+        tabIndex={onClick ? 0 : -1}
+        title={doc.name}
+        className="doc-tab-button"
         style={{
-          color: isActive ? 'var(--accent)' : 'var(--text-3)',
-          flexShrink: 0,
+          display: 'flex', alignItems: 'center', gap: 8,
+          flex: 1, minWidth: 0, height: '100%',
+          // A little room around the text for the focus ring, taken back by
+          // the margin so the tab keeps its size.
+          padding: '0 4px', margin: '0 -4px', background: 'none', border: 'none',
+          font: 'inherit', color: 'inherit', cursor: 'pointer', textAlign: 'start',
         }}
-      />
-      <span style={{
-        fontSize: 12.5,
-        fontWeight: isActive ? 600 : 500,
-        color: isActive ? 'var(--text-1)' : 'var(--text-2)',
-        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-        flex: 1, minWidth: 0,
-      }}>
-        {doc.name}
-      </span>
+      >
+        <Icon
+          size={13}
+          aria-hidden
+          style={{
+            color: isActive ? 'var(--accent)' : 'var(--text-3)',
+            flexShrink: 0,
+          }}
+        />
+        <span style={{
+          fontSize: 12.5,
+          fontWeight: isActive ? 600 : 500,
+          color: isActive ? 'var(--text-1)' : 'var(--text-2)',
+          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+          flex: 1, minWidth: 0,
+        }}>
+          {doc.name}
+        </span>
+      </button>
       {onClose && (
         <button
           onClick={(e) => { e.stopPropagation(); onClose(); }}

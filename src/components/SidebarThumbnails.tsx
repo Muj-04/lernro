@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { pressable } from '@/lib/a11y';
 import ConfirmDeleteButton from '@/components/ConfirmDeleteButton';
 import { FileText, Presentation, X, FileImage, Bookmark, ChevronRight, Loader2, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
 import {
@@ -342,7 +343,9 @@ function DocRowContent({
 
       {/* Remove */}
       <span
-        role="button"
+        {...pressable(() => onRemove(doc.id))}
+        aria-label={`Delete ${doc.name}`}
+        title="Delete document"
         onClick={(e) => { e.stopPropagation(); onRemove(doc.id); }}
         className="opacity-0 group-hover:opacity-100"
         style={{
@@ -694,7 +697,9 @@ export default function SidebarThumbnails({
                         {bm.label}
                       </span>
                       <span
-                        role="button"
+                        {...pressable(() => onRemoveBookmark?.(bm.id))}
+                        aria-label={`Remove bookmark ${bm.label}`}
+                        title="Remove bookmark"
                         onClick={(e) => { e.stopPropagation(); onRemoveBookmark?.(bm.id); }}
                         className="opacity-0 group-hover:opacity-100"
                         style={{
@@ -782,8 +787,10 @@ export default function SidebarThumbnails({
                         {vp.type === 'blank' && onDeleteBlankPage && (
                           <div style={{ position: 'absolute', top: 4, left: 4, zIndex: 2 }}>
                             <span
-                              role="button"
-                              tabIndex={0}
+                              {...pressable(() => setOpenBlankMenuId(openBlankMenuId === vp.blankPage.id ? null : vp.blankPage.id))}
+                              aria-label="Blank page options"
+                              aria-haspopup="menu"
+                              aria-expanded={openBlankMenuId === vp.blankPage.id}
                               data-blank-menu-trigger
                               onClick={(e) => {
                                 e.stopPropagation();
