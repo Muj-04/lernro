@@ -83,7 +83,8 @@ test('the workspace uses these rules for its panels', () => {
   // Turning a tablet to portrait closes the panels that were beside the page.
   assert.match(page, /if \(overlayPanels !== panelsWereOverlay\) \{\s+setPanelsWereOverlay\(overlayPanels\);\s+if \(overlayPanels\) \{\s+setSidebarOpen\(false\);\s+setRightPanelOpen\(false\);/);
   // On a tablet the open panel stays inside the workspace; on a phone it is fixed under the top bars.
-  assert.match(page, /isMobile\s+\? \{ position: 'fixed' as const, top: 104, bottom: 0 \}\s+: \{ position: 'absolute' as const, top: 0, bottom: 0 \}/);
+  assert.match(page, /const overlayTop = isMobile && documents\.length > 0 \? DOC_TABS_STACKED_HEIGHT : 0;\s+const overlayBox = \{ position: 'absolute' as const, top: overlayTop, bottom: 0 \};/);
+  assert.doesNotMatch(page, /position: 'fixed' as const, top: 104/, 'a phone uses the same box: "fixed" was measured from the row, 104 px too low');
 });
 
 test('panels resize with a finger or a pencil, not only a mouse', () => {

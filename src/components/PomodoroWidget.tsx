@@ -2,6 +2,26 @@
 import React, { useRef, useState } from 'react';
 import { X, Play, Pause, RotateCcw, SkipForward } from 'lucide-react';
 import { usePomodoro } from '@/hooks/usePomodoro';
+import { PHONE_BELOW } from '@/lib/screenLayout';
+
+const WIDTH = 200;
+
+/** Where the timer opens: under the header rows on a phone, where they used to cover its close button. */
+function startPosition() {
+  if (typeof window !== 'undefined' && window.innerWidth < PHONE_BELOW) {
+    return { x: Math.max(8, Math.round((window.innerWidth - WIDTH) / 2)), y: 200 };
+  }
+  return { x: 80, y: 80 };
+}
+
+/** The timer cannot be dragged off the screen, where it could not be reached again. */
+function keepOnScreen(x: number, y: number) {
+  if (typeof window === 'undefined') return { x, y };
+  return {
+    x: Math.min(Math.max(0, x), Math.max(0, window.innerWidth - WIDTH)),
+    y: Math.min(Math.max(0, y), Math.max(0, window.innerHeight - 60)),
+  };
+}
 
 function fmt(secs: number) {
   const m = Math.floor(secs / 60).toString().padStart(2, '0');
@@ -15,23 +35,21 @@ export default function PomodoroWidget({ onClose }: Props) {
   const { phase, timeLeft, running, sessions, total, start, pause, reset, skipPhase } = usePomodoro();
 
   // Draggable position
-  const [pos, setPos]       = useState({ x: 80, y: 80 });
+  const [pos, setPos]       = useState(startPosition);
   const dragRef             = useRef<{ ox: number; oy: number } | null>(null);
 
-  function onMouseDown(e: React.MouseEvent) {
+  // Pointer events, so a finger and a pencil can move it as well as a mouse.
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if ((e.target as HTMLElement).closest('button')) return;
     dragRef.current = { ox: e.clientX - pos.x, oy: e.clientY - pos.y };
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
   }
-  function onMouseMove(e: MouseEvent) {
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
     if (!dragRef.current) return;
-    setPos({ x: e.clientX - dragRef.current.ox, y: e.clientY - dragRef.current.oy });
+    setPos(keepOnScreen(e.clientX - dragRef.current.ox, e.clientY - dragRef.current.oy));
   }
-  function onMouseUp() {
+  function onPointerEnd() {
     dragRef.current = null;
-    window.removeEventListener('mousemove', onMouseMove);
-    window.removeEventListener('mouseup', onMouseUp);
   }
 
   const radius   = 36;
@@ -43,12 +61,16 @@ export default function PomodoroWidget({ onClose }: Props) {
 
   return (
     <div
-      onMouseDown={onMouseDown}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
       style={{
         position: 'fixed',
         left: pos.x, top: pos.y,
         zIndex: 600,
-        width: 200,
+        width: WIDTH,
+        touchAction: 'none',
         background: 'var(--bg-float)',
         border: '1px solid var(--bg-float-border)',
         borderRadius: 10,
@@ -69,6 +91,9 @@ export default function PomodoroWidget({ onClose }: Props) {
         </span>
         <button
           onClick={onClose}
+          aria-label="Close timer"
+          title="Close timer"
+          className="tap-target"
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', display: 'flex', padding: 2 }}
         >
           <X size={13} />
