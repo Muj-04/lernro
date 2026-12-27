@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { localAdmin, serverRows } from './helpers';
+import { localAdmin, openForm, serverRows } from './helpers';
 import { everythingIsStillThere, studyInTheWorkspace } from './study';
 
 // The path a new student takes, end to end, in a real browser against a real
@@ -17,14 +17,14 @@ test('a new student signs up, studies, comes back to the same work, and can dele
   let plainPage = 0;
 
   const signIn = async () => {
-    await page.goto('/login');
+    await openForm(page, '/login');
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Log In', exact: true }).click();
   };
 
   await test.step('sign up', async () => {
-    await page.goto('/register');
+    await openForm(page, '/register');
     await page.getByLabel('Display name').fill('Browser Check');
     await page.getByLabel('Username').fill(`check_${tag}`.slice(0, 24));
     await page.getByLabel('Email address').fill(email);

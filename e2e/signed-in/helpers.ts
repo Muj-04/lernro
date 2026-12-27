@@ -15,6 +15,19 @@ export function localAdmin(): SupabaseClient {
   return createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+/**
+ * Open a page with a form and wait until React has taken it over. Text typed
+ * into a field before that is thrown away when the page becomes interactive
+ * (seen with the development server, which is slow on a first visit).
+ */
+export async function openForm(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await page.waitForFunction(() => {
+    const field = document.querySelector('input');
+    return !!field && Object.keys(field).some((key) => key.startsWith('__reactProps'));
+  }, undefined, { timeout: 60_000 });
+}
+
 /** A small valid PDF with one line of text on each page. */
 export function makePdf(pages: string[]): Buffer {
   const fontNumber = 3 + pages.length * 2;
