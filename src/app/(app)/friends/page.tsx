@@ -9,7 +9,7 @@ import {
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import {
-  searchUsers, sendFriendRequest, cancelFriendRequest, respondFriendRequest,
+  searchUsers, sendFriendRequest, cancelFriendRequest, respondFriendRequest, FRIEND_REQUEST_REFUSALS,
   removeFriend, getFriends, getFriendRequests, getMyFriendships, inviteToRoom,
   getUnreadMessageCounts, getMutualFriendCounts,
 } from '@/lib/supabase/db';
@@ -142,8 +142,10 @@ function Card({ children, padding = 22 }: { children: React.ReactNode; padding?:
 // ── Add Friend card ──────────────────────────────────────────────────────────
 
 function AddFriendCard({
-  myFriendships, onSent,
+  myFriendships, onSent, onChanged,
 }: {
+  /** Something between the two already existed: the lists on the page are out of date. */
+  onChanged: () => void;
   myFriendships: MyFriendship[];
   onSent: (receiverId: string, friendshipId: string) => void;
 }) {
@@ -176,17 +178,19 @@ function AddFriendCard({
 
   const send = useCallback(async (receiverId: string) => {
     setBusyId(receiverId);
-    const id = await sendFriendRequest(receiverId);
+    const outcome = await sendFriendRequest(receiverId);
     setBusyId(null);
-    if (id) {
-      onSent(receiverId, id);
+    if (outcome.ok) {
+      // 'accepted': they had already asked, so asking back made you friends.
+      if (outcome.status === 'pending') onSent(receiverId, outcome.friendshipId); else onChanged();
       setQuery('');
       setResults([]);
       setLoading(false);
     } else {
-      setError('Could not send request. They may have blocked requests or you already have one in flight.');
+      setError(FRIEND_REQUEST_REFUSALS[outcome.reason]);
+      if (outcome.reason === 'already-friends' || outcome.reason === 'already-sent') onChanged();
     }
-  }, [onSent]);
+  }, [onSent, onChanged]);
 
   // "Add Friend" button = send-to-first-eligible-match
   const firstEligible = results.find((u) => {
@@ -803,9 +807,24 @@ export default function FriendsPage() {
     void getFriendRequests().then((r) => setOutgoing(r.outgoing));
   }, []);
 
+  // An action that did not reach the database must not change the screen as
+  // if it had: say so, and leave the lists as they are.
+  const [actionError, setActionError] = useState('');
+
   const handleAccept = useCallback(async (friendshipId: string, otherUserId: string) => {
-    setBusyId(otherUserId);
-    await respondFriendRequest(friendshipId, 'accepted');
+    setBusyId(otherUserId); setActionError('');
+    const answer = await respondFriendRequest(friendshipId, 'accepted');
+    if (answer !== 'done') {
+      setBusyId(null);
+      if (answer === 'gone') {
+        setActionError('That request is no longer there. It was withdrawn.');
+        setIncoming((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
+        setMyFriendships((prev) => prev.filter((f) => f.friendshipId !== friendshipId));
+      } else {
+        setActionError('The request could not be accepted. Check your connection and try again.');
+      }
+      return;
+    }
     const accepted = incoming.find((r) => r.friendshipId === friendshipId);
     setIncoming((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
     if (accepted) {
@@ -824,24 +843,36 @@ export default function FriendsPage() {
   }, [incoming]);
 
   const handleReject = useCallback(async (friendshipId: string, otherUserId: string) => {
-    setBusyId(otherUserId);
-    await respondFriendRequest(friendshipId, 'rejected');
+    setBusyId(otherUserId); setActionError('');
+    if (await respondFriendRequest(friendshipId, 'rejected') === 'failed') {
+      setBusyId(null);
+      setActionError('The request could not be declined. Check your connection and try again.');
+      return;
+    }
     setIncoming((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
     setMyFriendships((prev) => prev.filter((f) => f.friendshipId !== friendshipId));
     setBusyId(null);
   }, []);
 
   const handleCancel = useCallback(async (friendshipId: string, otherUserId: string) => {
-    setBusyId(otherUserId);
-    await cancelFriendRequest(friendshipId);
+    setBusyId(otherUserId); setActionError('');
+    if (!await cancelFriendRequest(friendshipId)) {
+      setBusyId(null);
+      setActionError('The request could not be withdrawn. Check your connection and try again.');
+      return;
+    }
     setMyFriendships((prev) => prev.filter((f) => f.friendshipId !== friendshipId));
     setOutgoing((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
     setBusyId(null);
   }, []);
 
   const handleRemoveFriend = useCallback(async (friendshipId: string, otherUserId: string) => {
-    setBusyId(otherUserId);
-    await removeFriend(friendshipId);
+    setBusyId(otherUserId); setActionError('');
+    if (!await removeFriend(friendshipId)) {
+      setBusyId(null);
+      setActionError('This friend could not be removed. Check your connection and try again.');
+      return;
+    }
     setFriends((prev) => prev.filter((f) => f.friendshipId !== friendshipId));
     setMyFriendships((prev) => prev.filter((f) => f.friendshipId !== friendshipId));
     setBusyId(null);
@@ -911,6 +942,15 @@ export default function FriendsPage() {
         display: 'flex', flexDirection: 'column', gap: 20,
       }}>
 
+        {actionError && (
+          <p role="alert" style={{
+            margin: 0, padding: '10px 14px', borderRadius: 10, fontSize: 13,
+            color: 'var(--red)', border: '1px solid var(--red)', background: 'var(--bg-panel)',
+          }}>
+            {actionError}
+          </p>
+        )}
+
         {/* Active-room banner (slim) */}
         {activeRoom && (
           <div style={{
@@ -932,6 +972,7 @@ export default function FriendsPage() {
         <AddFriendCard
           myFriendships={myFriendships}
           onSent={handleSent}
+          onChanged={() => { void loadData(); }}
         />
 
         {/* Friend Requests */}
