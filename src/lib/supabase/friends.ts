@@ -42,41 +42,91 @@ export async function searchUsers(query: string): Promise<UserResult[]> {
   }));
 }
 
-export async function sendFriendRequest(receiverId: string): Promise<string | null> {
-  const uid = await userId(); if (!uid) return null;
+/** Why a friend request was not sent, so the page can say the true reason. */
+export type FriendRequestRefusal = 'blocked' | 'too-many' | 'already-friends' | 'already-sent' | 'failed';
+export type FriendRequestOutcome =
+  | { ok: true; friendshipId: string; status: 'pending' | 'accepted' }
+  | { ok: false; reason: FriendRequestRefusal; friendshipId?: string };
+
+export const FRIEND_REQUEST_REFUSALS: Record<FriendRequestRefusal, string> = {
+  blocked: 'You cannot send a request to this person.',
+  'too-many': 'You have sent too many friend requests today. Try again tomorrow.',
+  'already-friends': 'You are already friends.',
+  'already-sent': 'You have already sent this person a request. It is waiting for their answer.',
+  failed: 'The request could not be sent. Check your connection and try again.',
+};
+
+export async function sendFriendRequest(receiverId: string): Promise<FriendRequestOutcome> {
+  const uid = await userId(); if (!uid) return { ok: false, reason: 'failed' };
   const { data, error } = await sb()
     .from('friendships')
     .insert({ requester_id: uid, receiver_id: receiverId })
     .select('id').single();
-  if (error) { console.error('[DB] sendFriendRequest error:', error.message); return null; }
   // The recipient's friend_request notification is produced by the
   // friendships_create_request_notification AFTER INSERT trigger — the
   // trigger reads requester_id from NEW so the actor is verified by the
   // friendships table's own RLS, not by a forgeable client claim.
-  return data.id;
+  if (!error) return { ok: true, friendshipId: data.id, status: 'pending' };
+  if (error.code === 'UBL01') return { ok: false, reason: 'blocked' };
+  if (error.code === 'FRQ01') return { ok: false, reason: 'too-many' };
+  if (error.code !== '23505') { console.error('[DB] sendFriendRequest error:', error.message); return { ok: false, reason: 'failed' }; }
+
+  // There is already a row between the two (one row per pair, whichever way
+  // it was sent). Say which, and if they asked first, asking back is a yes.
+  const { data: existing } = await sb()
+    .from('friendships').select('id, requester_id, status')
+    .or(`and(requester_id.eq.${uid},receiver_id.eq.${receiverId}),and(requester_id.eq.${receiverId},receiver_id.eq.${uid})`)
+    .limit(1).maybeSingle();
+  if (!existing) return { ok: false, reason: 'failed' };
+  if (existing.status === 'accepted') return { ok: false, reason: 'already-friends', friendshipId: existing.id };
+  if (existing.requester_id === uid) return { ok: false, reason: 'already-sent', friendshipId: existing.id };
+  const answer = await respondFriendRequest(existing.id, 'accepted');
+  return answer === 'done'
+    ? { ok: true, friendshipId: existing.id, status: 'accepted' }
+    : { ok: false, reason: 'failed' };
 }
 
-export async function cancelFriendRequest(friendshipId: string): Promise<void> {
-  await sb().from('friendships').delete().eq('id', friendshipId);
+/** True when the request is gone (also when it was already gone). */
+export async function cancelFriendRequest(friendshipId: string): Promise<boolean> {
+  const { error } = await sb().from('friendships').delete().eq('id', friendshipId);
+  if (error) console.error('[DB] cancelFriendRequest error:', error.message);
+  return !error;
 }
 
+/**
+ * Answer a request sent to me.
+ * - 'done': accepted, or declined (a declined request is deleted, so the
+ *   sender is not locked out of ever asking again);
+ * - 'gone': the request no longer exists (withdrawn, or answered elsewhere);
+ * - 'failed': the database was not reached or refused.
+ */
 export async function respondFriendRequest(
   friendshipId: string,
   status: 'accepted' | 'rejected',
-): Promise<void> {
-  const uid = await userId(); if (!uid) return;
-  const { error } = await sb()
+): Promise<'done' | 'gone' | 'failed'> {
+  const uid = await userId(); if (!uid) return 'failed';
+  if (status === 'rejected') {
+    const { error } = await sb().from('friendships').delete().eq('id', friendshipId).eq('receiver_id', uid);
+    if (error) console.error('[DB] respondFriendRequest error:', error.message);
+    return error ? 'failed' : 'done';
+  }
+  const { data, error } = await sb()
     .from('friendships').update({ status })
-    .eq('id', friendshipId);
-  if (error) return;
+    .eq('id', friendshipId).eq('status', 'pending')
+    .select('id');
+  if (error) { console.error('[DB] respondFriendRequest error:', error.message); return 'failed'; }
   // The friend_accepted notification (for the original requester) is
   // produced by the friendships_create_accepted_notification AFTER UPDATE
   // trigger, which only fires on pending → accepted transitions and
   // identifies the accepter via NEW.receiver_id (verified by RLS).
+  return data && data.length > 0 ? 'done' : 'gone';
 }
 
-export async function removeFriend(friendshipId: string): Promise<void> {
-  await sb().from('friendships').delete().eq('id', friendshipId);
+/** True when the friendship is gone (also when it was already gone). */
+export async function removeFriend(friendshipId: string): Promise<boolean> {
+  const { error } = await sb().from('friendships').delete().eq('id', friendshipId);
+  if (error) console.error('[DB] removeFriend error:', error.message);
+  return !error;
 }
 
 export async function getFriends(): Promise<FriendEntry[]> {

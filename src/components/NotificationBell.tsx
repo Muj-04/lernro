@@ -65,15 +65,14 @@ export default function NotificationBell() {
   // interactive action of its own.
   const handleAccept = useCallback(async (notifId: string, friendshipId: string) => {
     setActionPending(notifId);
-    await respondFriendRequest(friendshipId, 'accepted');
-    await markRead(notifId);
+    // 'failed' (no connection): leave the request unanswered so it can be tried again.
+    if (await respondFriendRequest(friendshipId, 'accepted') !== 'failed') await markRead(notifId);
     setActionPending(null);
   }, [markRead]);
 
   const handleReject = useCallback(async (notifId: string, friendshipId: string) => {
     setActionPending(notifId);
-    await respondFriendRequest(friendshipId, 'rejected');
-    await markRead(notifId);
+    if (await respondFriendRequest(friendshipId, 'rejected') !== 'failed') await markRead(notifId);
     setActionPending(null);
   }, [markRead]);
 
