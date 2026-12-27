@@ -1,4 +1,4 @@
-// New StudySync logo: every brand spot uses the shared BrandMark, the icon files
+// New Lernro logo: every brand spot uses the shared BrandMark, the icon files
 // exist at the sizes browsers and phones expect, and returning visitors don't
 // keep the old icons from the service-worker cache.
 const test = require('node:test');
@@ -22,7 +22,7 @@ test('icon files exist at the right sizes', () => {
     ['public/icon-maskable-512.png', 512],
     ['public/apple-touch-icon.png', 180],
     ['public/favicon-32.png', 32],
-    ['public/brand/studysync-mark.png', 128],
+    ['public/brand/lernro-mark.png', 128],
   ]) {
     assert.deepEqual(pngSize(file), { width: size, height: size }, file);
   }
@@ -47,7 +47,7 @@ test('layout links the apple touch icon and png favicon', () => {
 test('service worker cache is bumped so old icons are dropped', () => {
   const sw = read('public/sw.js');
   assert.doesNotMatch(sw, /const CACHE = 'studysync-v1'/);
-  assert.match(sw, /const CACHE = 'studysync-v\d+'/);
+  assert.match(sw, /const CACHE = 'lernro-v\d+'/);
 });
 
 test('brand spots use BrandMark instead of the old book icon or "S" tile', () => {
@@ -67,19 +67,19 @@ test('brand spots use BrandMark instead of the old book icon or "S" tile', () =>
   }
   assert.doesNotMatch(read('src/components/LeftRail.tsx'), /background: 'var\(--accent\)'[\s\S]{0,300}>\s*S\s*</, 'old "S" tile removed');
   for (const file of files.slice(1)) {
-    assert.doesNotMatch(read(file), /<BookOpen size=\{1[6-9]\}[^>]*\/>\s*<\/span>\s*StudySync|brandMark\}><BookOpen/, `${file} has no old book brand mark`);
+    assert.doesNotMatch(read(file), /<BookOpen size=\{1[6-9]\}[^>]*\/>\s*<\/span>\s*(?:StudySync|Lernro)|brandMark\}><BookOpen/, `${file} has no old book brand mark`);
   }
 });
 
 test('BrandMark is decorative and points at the shipped asset', () => {
   const src = read('src/components/BrandMark.tsx');
-  assert.match(src, /BRAND_MARK_SRC = '\/brand\/studysync-mark\.png'/);
+  assert.match(src, /BRAND_MARK_SRC = '\/brand\/lernro-mark\.png'/);
   assert.match(src, /alt=""/);
   assert.match(src, /aria-hidden="true"/);
 });
 
 test('in-app logo has no box: the mark is a transparent RGBA image', () => {
-  const buf = fs.readFileSync(path.join(root, 'public/brand/studysync-mark.png'));
+  const buf = fs.readFileSync(path.join(root, 'public/brand/lernro-mark.png'));
   assert.equal(buf[25], 6, 'PNG colour type 6 = RGBA (transparent background)');
   assert.doesNotMatch(read('src/components/BrandMark.tsx'), /borderRadius/, 'no rounded tile');
 });

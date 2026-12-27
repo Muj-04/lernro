@@ -1,10 +1,10 @@
-# StudySync
+# Lernro
 
 A full-stack collaborative study workspace for reading, annotating, organizing, and discussing academic documents.
 
 ## Overview
 
-StudySync brings document review, personal study tools, and live collaboration into one application. Students can work with PDF and PowerPoint files, annotate pages, create structured notes and flashcards, record voice notes, track study activity, and collaborate in invitation-based study rooms.
+Lernro brings document review, personal study tools, and live collaboration into one application. Students can work with PDF and PowerPoint files, annotate pages, create structured notes and flashcards, record voice notes, track study activity, and collaborate in invitation-based study rooms.
 
 The project combines a Next.js application with Supabase authentication, PostgreSQL, Storage, and Realtime. Server-side integrations add Anthropic-powered study assistance, LiveKit voice chat, Stripe subscriptions, and Sentry monitoring. Device-local storage keeps imported PDFs and selected workspace state available between sessions, while account-backed data is synchronized through Supabase.
 
@@ -81,7 +81,7 @@ The project combines a Next.js application with Supabase authentication, Postgre
 
 ## Architecture
 
-StudySync uses a hybrid client/server architecture. The browser handles PDF rendering, canvas interaction, and responsive workspace state. Authenticated application data is read and written directly through Supabase under RLS, while privileged operations and third-party secrets remain behind Next.js server routes.
+Lernro uses a hybrid client/server architecture. The browser handles PDF rendering, canvas interaction, and responsive workspace state. Authenticated application data is read and written directly through Supabase under RLS, while privileged operations and third-party secrets remain behind Next.js server routes.
 
 ```mermaid
 flowchart LR

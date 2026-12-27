@@ -67,7 +67,7 @@ export async function proxy(request: NextRequest) {
   // the WebView may not forward cookies properly, so client-side
   // auth check handles the redirect instead.
   const ua = request.headers.get('user-agent') || '';
-  const isCapacitor = ua.includes('StudySync/');
+  const isCapacitor = ua.includes('Lernro/') || ua.includes('StudySync/');
 
   if (!isCapacitor) {
     if (!user && protectedPaths.some((p) => (pathname === p || pathname.startsWith(`${p}/`)))) {

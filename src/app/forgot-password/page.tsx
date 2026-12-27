@@ -37,7 +37,7 @@ function RecoveryVisual() {
     <div className={styles.recoveryVisual} role="img" aria-label="Lernro password recovery illustration">
       <div className={styles.recoveryGlow} aria-hidden="true" />
       <Image
-        src="/landing/studysync-students.png"
+        src="/landing/lernro-students.png"
         alt="Students studying with a laptop and study notes"
         fill
         priority

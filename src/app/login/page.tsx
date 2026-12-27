@@ -195,7 +195,7 @@ export default function LoginPage() {
         <div className="login-visual">
           <div className="login-students" aria-hidden="true">
             <Image
-              src="/landing/studysync-students.png"
+              src="/landing/lernro-students.png"
               alt=""
               width={1536}
               height={1024}

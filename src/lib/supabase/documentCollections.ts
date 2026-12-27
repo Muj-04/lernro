@@ -110,7 +110,7 @@ export async function writeDocumentCollection(collection: DocumentCollection, do
   });
 }
 /** Fired after a retry pass so open documents re-read the cloud and drop safety copies it now holds. */
-export const DOCUMENT_WRITES_RETRIED_EVENT = 'studysync:document-writes-retried';
+export const DOCUMENT_WRITES_RETRIED_EVENT = 'lernro:document-writes-retried';
 function outboxState(ownerId: string): string {
   try { return listDocumentWrites(ownerId).map(entry => `${entry.writeId}:${entry.status}:${entry.generation}:${entry.expectedRevision}`).join('|'); }
   catch { return 'unreadable'; }

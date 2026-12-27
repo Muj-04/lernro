@@ -220,7 +220,7 @@ export default function RegisterPage() {
         <div className={styles.illustrationWrap}>
           <div className={styles.illustrationGlow} />
           <Image
-            src="/register/studysync-devices.png"
+            src="/register/lernro-devices.png"
             alt="Lernro dashboard displayed on a laptop beside a mobile flashcard"
             width={1536}
             height={1024}

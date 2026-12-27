@@ -5,7 +5,7 @@ function validatePreviewEnvironment(env) {
   let host;
   try { host = new URL(env.NEXT_PUBLIC_SUPABASE_URL).hostname; } catch { /* fail below */ }
   if (host !== STAGING_HOST) {
-    throw new Error('Preview builds require the StudySync staging Supabase URL. Configure Preview variables before deploying.');
+    throw new Error('Preview builds require the Lernro staging Supabase URL. Configure Preview variables before deploying.');
   }
   for (const [name, prefix] of [['STRIPE_SECRET_KEY', 'sk_test_'], ['NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'pk_test_']]) {
     if (env[name] && !env[name].startsWith(prefix)) throw new Error(`${name} must use Stripe test mode in Preview.`);

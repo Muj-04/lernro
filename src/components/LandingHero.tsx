@@ -26,7 +26,7 @@ function ProductPreview() {
       <div className={styles.browserFrame}>
         <div className={styles.browserBar}>
           <span className={styles.browserDots}><i /><i /><i /></span>
-          <div className={styles.browserAddress}>studysync.app/workspace</div>
+          <div className={styles.browserAddress}>lernro.app/workspace</div>
           <span className={styles.liveBadge}><i /> Synced</span>
         </div>
 
@@ -122,7 +122,7 @@ export default function LandingHero() {
         <div className={styles.visualStage}>
           <div className={styles.illustrationWrap}>
             <Image
-              src="/landing/studysync-students.png"
+              src="/landing/lernro-students.png"
               alt="Three students collaborating with a PDF, flashcards, and a laptop"
               width={1536}
               height={1024}

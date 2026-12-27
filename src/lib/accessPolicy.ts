@@ -15,8 +15,8 @@ export function isAllowedOrigin(origin: string | null, production: boolean) {
 export function safeReturnPath(value: string | null, fallback = '/dashboard') {
   if (!value || !value.startsWith('/') || value.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(value)) return fallback;
   try {
-    const url = new URL(value, 'https://studysync.invalid');
-    if (url.origin !== 'https://studysync.invalid') return fallback;
+    const url = new URL(value, 'https://lernro.invalid');
+    if (url.origin !== 'https://lernro.invalid') return fallback;
     // Dot segments are resolved by the parser: "/.//evil.example" becomes
     // "//evil.example", which a browser reads as another site. Judge the path
     // as it will be used, not as it was written.

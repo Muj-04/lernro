@@ -141,7 +141,7 @@ export function usePDFDrawings(expectedOwner?: string | null) {
   // Clean pages can still receive newer cloud drawings.
   const seedDrawings = useCallback((remoteDrawings: Record<string, string>) => {
     if (Object.keys(remoteDrawings).length === 0) return;
-    console.log('[StudySync] seedDrawings called, remote keys:', Object.keys(remoteDrawings));
+    console.log('[Lernro] seedDrawings called, remote keys:', Object.keys(remoteDrawings));
     // Clean pages take the cloud copy.
     const incoming = Object.entries(remoteDrawings).filter(([key]) => isClean(key));
     const prev = drawingsRef.current;
@@ -149,7 +149,7 @@ export function usePDFDrawings(expectedOwner?: string | null) {
     // A copy that is already on screen is what later edits build on. One that
     // differs counts only from the render that shows it (see `adopted`).
     for (const [key, data] of incoming) if (prev[key] === data) baseRef.current.set(key, data);
-    console.log('[StudySync] seedDrawings hasUpdates:', changed.length > 0);
+    console.log('[Lernro] seedDrawings hasUpdates:', changed.length > 0);
     if (changed.length === 0) return;
     for (const [key, data] of changed) adopted.current.set(key, data);
     apply({ ...prev, ...Object.fromEntries(incoming) });

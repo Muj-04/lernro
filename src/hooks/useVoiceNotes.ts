@@ -221,7 +221,7 @@ export function useVoiceNotes(opts?: { onStorageLimitReached?: () => void }) {
       if (cancelled) return;
       const valid = results.filter((r): r is PersistedNote => r !== null);
       if (!storageSet(KEYS.VOICE_NOTES, valid)) {
-        console.warn('StudySync: voice notes could not be saved — storage quota exceeded');
+        console.warn('Lernro: voice notes could not be saved — storage quota exceeded');
       }
     });
     return () => { cancelled = true; };

@@ -376,11 +376,11 @@ function UsageWidget({ kind, collapsed }: { kind: 'ai' | 'study'; collapsed: boo
 
     load().catch(() => {});
     const refreshAiUsage = () => { if (kind === 'ai') load().catch(() => {}); };
-    window.addEventListener('studysync:ai-usage', refreshAiUsage);
+    window.addEventListener('lernro:ai-usage', refreshAiUsage);
 
     return () => {
       cancelled = true;
-      window.removeEventListener('studysync:ai-usage', refreshAiUsage);
+      window.removeEventListener('lernro:ai-usage', refreshAiUsage);
     };
   }, [kind]);
 

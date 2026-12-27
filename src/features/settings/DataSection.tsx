@@ -98,7 +98,7 @@ export function DataSection() {
       url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `studysync-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `lernro-export-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Could not export data. Please try again.');

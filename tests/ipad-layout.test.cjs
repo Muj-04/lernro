@@ -185,7 +185,7 @@ test('the offline page needs nothing that is not cached with it', () => {
   for (const url of urls) assert.ok(sw.includes(`'${url}'`), `${url} is precached`);
   assert.doesNotMatch(page, /https?:\/\//, 'no outside fonts, scripts or styles');
   // A new cache name makes installed copies pick up the offline page.
-  assert.match(sw, /const CACHE = 'studysync-v3'/);
+  assert.match(sw, /const CACHE = 'lernro-v1'/);
 });
 
 // ── touch: small buttons ────────────────────────────────────────────────────

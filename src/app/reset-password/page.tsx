@@ -41,7 +41,7 @@ function ResetShell({ children }: { children: ReactNode }) {
 
           <div className={styles.deviceVisual} aria-hidden="true">
             <Image
-              src="/register/studysync-devices.png"
+              src="/register/lernro-devices.png"
               alt=""
               fill
               priority

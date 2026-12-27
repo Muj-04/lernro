@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-export const BRAND_MARK_SRC = '/brand/studysync-mark.png';
+export const BRAND_MARK_SRC = '/brand/lernro-mark.png';
 
 interface BrandMarkProps {
   size?: number;
@@ -9,8 +9,8 @@ interface BrandMarkProps {
 }
 
 /**
- * The StudySync logo mark (sync arrows, page and pencil), transparent background.
- * Decorative: every place it appears already shows the "StudySync" name next to it
+ * The Lernro logo mark (sync arrows, page and pencil), transparent background.
+ * Decorative: every place it appears already shows the "Lernro" name next to it
  * or has its own aria-label, so the image itself is hidden from screen readers.
  */
 export default function BrandMark({ size = 32, className, style }: BrandMarkProps) {
