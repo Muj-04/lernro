@@ -250,8 +250,8 @@ Prerequisites:
 - Optional credentials for Anthropic, Stripe, LiveKit, and Sentry when testing those integrations
 
 ```bash
-git clone https://github.com/Muj-04/studysync.git
-cd studysync
+git clone https://github.com/Muj-04/lernro.git
+cd lernro
 npm ci
 ```
 
@@ -333,7 +333,7 @@ The screen talks to `/api/moderation/reports`, which checks that table on every 
 ## Project Structure
 
 ```text
-StudySync/
+lernro/
 ├── src/
 │   ├── app/                 # App Router pages, layouts, error boundaries, and API routes
 │   ├── components/          # PDF, annotation, navigation, chat, voice, and workspace UI
