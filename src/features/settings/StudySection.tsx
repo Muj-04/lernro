@@ -11,6 +11,7 @@ export function StudySection() {
   const [todaySeconds, setTodaySeconds] = useState(0);
   const [goal, setGoal] = useState(2);
   const [saved, setSaved] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
     Promise.all([getStudyStreak(), getTodayStudySeconds(), getUserSettings()]).then(([s, secs, settings]) => {
@@ -24,7 +25,8 @@ export function StudySection() {
   const goalProgress = Math.min(1, todayHours / goal);
 
   const handleSaveGoal = async () => {
-    await saveUserSettings({ dailyStudyGoalHours: goal });
+    setSaveFailed(false);
+    if (!await saveUserSettings({ dailyStudyGoalHours: goal })) { setSaveFailed(true); return; }
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -113,6 +115,7 @@ export function StudySection() {
         <PrimaryBtn onClick={handleSaveGoal} loading={false} disabled={false}>
           {saved ? <><Check size={13} /> {t('common_done')}</> : t('set_study_save_goal')}
         </PrimaryBtn>
+        {saveFailed && <p role="alert" style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--red)' }}>{t('set_not_saved')}</p>}
       </div>
     </div>
   );
