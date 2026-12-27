@@ -45,7 +45,7 @@ function clientFor(user, { offline = false } = {}) {
         if (state.or) {
           const pairs = [...state.or.matchAll(/and\(requester_id\.eq\.([0-9a-f-]+),receiver_id\.eq\.([0-9a-f-]+)\)/g)];
           assert.equal(pairs.length, 2, `unexpected filter ${state.or}`);
-          parts.push('(' + pairs.map((pair, i) => {
+          parts.push('(' + pairs.map((pair) => {
             params.push(pair[1], pair[2]);
             return `(requester_id = $${params.length - 1 + offset} AND receiver_id = $${params.length + offset})`;
           }).join(' OR ') + ')');
