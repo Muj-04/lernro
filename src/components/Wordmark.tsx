@@ -1,5 +1,5 @@
 /**
- * "StudySync" with "Sync" in brand purple. "Study" inherits the surrounding text
+ * "Lernro" with "ro" in brand purple. "Lern" inherits the surrounding text
  * colour: white on dark backgrounds, dark on light ones.
  *   tone="dark"  → on a dark background (lighter purple for contrast)
  *   tone="light" → on a light background (brand purple)
@@ -14,7 +14,7 @@ const SYNC_COLOR = {
 export default function Wordmark({ tone = 'auto' }: { tone?: keyof typeof SYNC_COLOR }) {
   return (
     <span className="ss-wordmark" style={{ display: 'inline', whiteSpace: 'nowrap' }}>
-      Study<span style={{ display: 'inline', color: SYNC_COLOR[tone] }}>Sync</span>
+      Lern<span style={{ display: 'inline', color: SYNC_COLOR[tone] }}>ro</span>
     </span>
   );
 }

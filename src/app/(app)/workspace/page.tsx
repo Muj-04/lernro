@@ -176,7 +176,7 @@ export default function WorkspacePage() {
       setUserAvatarUrl(profile?.avatarUrl ?? null);
       if (profile?.plan) setUserPlan(profile.plan as 'free' | 'premium' | 'pro');
       if (profile?.isVip) setIsVip(true);
-      console.log('[StudySync] userId resolved:', uid ?? 'NOT LOGGED IN');
+      console.log('[Lernro] userId resolved:', uid ?? 'NOT LOGGED IN');
     });
   }, []);
 
@@ -490,7 +490,7 @@ export default function WorkspacePage() {
         // Another device registered this doc first — adopt its ID everywhere.
         // updateDocumentId updates React state + localStorage docMap; the effect
         // will re-run once with the canonical activeDocumentId.
-        console.log('[StudySync] adopting canonical ID:', canonicalId, '(local was:', activeDocumentId + ')');
+        console.log('[Lernro] adopting canonical ID:', canonicalId, '(local was:', activeDocumentId + ')');
         updateDocumentId(activeDocumentId, canonicalId);
         return;
       }
@@ -504,10 +504,10 @@ export default function WorkspacePage() {
       ]);
 
       if (cancelled) return;
-      console.log('[StudySync] fetchDrawings:', Object.keys(remoteDrawings).length, 'rows');
-      console.log('[StudySync] fetchBlankPages:', remoteBlankPages.length, 'rows');
-      console.log('[StudySync] fetchTextNotes:', Object.keys(remoteTextNotes).length, 'pages');
-      console.log('[StudySync] fetchVoiceNotes:', remoteVoiceNotes.length, 'rows');
+      console.log('[Lernro] fetchDrawings:', Object.keys(remoteDrawings).length, 'rows');
+      console.log('[Lernro] fetchBlankPages:', remoteBlankPages.length, 'rows');
+      console.log('[Lernro] fetchTextNotes:', Object.keys(remoteTextNotes).length, 'pages');
+      console.log('[Lernro] fetchVoiceNotes:', remoteVoiceNotes.length, 'rows');
 
       // Drawings are stored locally as "docId:pageNum" — prefix to match
       const prefixedDrawings: Record<string, string> = {};

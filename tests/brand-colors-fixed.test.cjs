@@ -1,5 +1,5 @@
 // Appearance: accent, background and sidebar colours are no longer customisable.
-// StudySync always uses its brand palette, and choices saved by older builds
+// Lernro always uses its brand palette, and choices saved by older builds
 // (in localStorage, the database or inline styles) no longer change the look.
 const test = require('node:test');
 const assert = require('node:assert/strict');

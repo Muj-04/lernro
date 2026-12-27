@@ -4,19 +4,19 @@ import LegalPage from '@/components/LegalPage';
 import { SUPPORT_EMAIL } from '@/lib/contact';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy · StudySync',
-  description: 'What StudySync collects, why, who receives it, and how to delete it.',
+  title: 'Privacy Policy · Lernro',
+  description: 'What Lernro collects, why, who receives it, and how to delete it.',
 };
 
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        This page says what StudySync (&quot;we&quot;) collects when you use the service, why, who receives it, and
+        This page says what Lernro (&quot;we&quot;) collects when you use the service, why, who receives it, and
         how you can see or delete it. Questions: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
       </p>
       <p>
-        StudySync is run by one person, its founder, and not yet by a company. When a company takes over, this
+        Lernro is run by one person, its founder, and not yet by a company. When a company takes over, this
         page will say so.
       </p>
 
@@ -123,7 +123,7 @@ export default function PrivacyPage() {
 
       <h2>6. Children</h2>
       <p>
-        StudySync is not for children under 13. If you are under 18, use it only with the permission of a parent
+        Lernro is not for children under 13. If you are under 18, use it only with the permission of a parent
         or guardian. If we learn that a child under 13 has an account, we delete it. If you think this has
         happened, write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
       </p>

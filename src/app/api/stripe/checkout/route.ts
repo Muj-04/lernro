@@ -15,12 +15,12 @@ function getStripe() {
 
 const PLAN_CONFIG = {
   premium: {
-    monthly: { amount: 499,  label: 'StudySync Premium (Monthly)' },
-    yearly:  { amount: 3900, label: 'StudySync Premium (Yearly)'  },
+    monthly: { amount: 499,  label: 'Lernro Premium (Monthly)' },
+    yearly:  { amount: 3900, label: 'Lernro Premium (Yearly)'  },
   },
   pro: {
-    monthly: { amount: 1399,  label: 'StudySync Pro (Monthly)' },
-    yearly:  { amount: 10900, label: 'StudySync Pro (Yearly)'  },
+    monthly: { amount: 1399,  label: 'Lernro Pro (Monthly)' },
+    yearly:  { amount: 10900, label: 'Lernro Pro (Yearly)'  },
   },
 } as const;
 
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
             currency: 'usd',
             product_data: {
               name: config.label,
-              description: `StudySync ${plan} plan — billed ${billing}`,
+              description: `Lernro ${plan} plan — billed ${billing}`,
             },
             unit_amount: config.amount,
             recurring: { interval: billing === 'yearly' ? 'year' : 'month' },

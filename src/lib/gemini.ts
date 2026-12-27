@@ -69,7 +69,7 @@ async function postAI(body: Record<string, unknown>): Promise<string> {
 
   // Success path — body is guaranteed JSON from /api/ai.
   const parsed = JSON.parse(raw) as { result?: string };
-  window.dispatchEvent(new Event('studysync:ai-usage'));
+  window.dispatchEvent(new Event('lernro:ai-usage'));
   const result = typeof parsed.result === 'string' ? parsed.result : '';
   // Never show an empty bubble: an empty reply is reported as an error.
   if (!result.trim()) throw Object.assign(new Error(AI_EMPTY_ANSWER_ERROR), { detail: AI_EMPTY_ANSWER_ERROR, userFacing: true });

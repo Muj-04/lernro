@@ -82,7 +82,7 @@ export function DocumentRecoveryPanel({ ownerId, voiceNotes, openCopy }: { owner
     const zip = new JSZip();
     const writes = listDocumentWrites(owner).filter(entry => entry.documentId === id);
     const local = listLocalDocumentRecovery(owner).find(entry => entry.documentId === id);
-    zip.file('recovery.json', JSON.stringify({ format: 'studysync-recovery-v1', ownerId: owner, originalDocumentId: id, local, writes }, null, 2));
+    zip.file('recovery.json', JSON.stringify({ format: 'lernro-recovery-v1', ownerId: owner, originalDocumentId: id, local, writes }, null, 2));
     const source = await getStoredPdf(id, owner);
     if (source) zip.file('source.pdf', await source.blob.arrayBuffer());
     const audio = new Map((await readRecoveryAudio(owner, id)).map(entry => [entry.id, entry.blob]));
@@ -93,7 +93,7 @@ export function DocumentRecoveryPanel({ ownerId, voiceNotes, openCopy }: { owner
     await assertDocumentOwner(owner);
     if (!lifetime.current.active || lifetime.current.ownerId !== owner) throw new Error('Recovery view changed; export cancelled.');
     const url = URL.createObjectURL(blob); const link = document.createElement('a');
-    link.href = url; link.download = `studysync-recovery-${id}.zip`; link.click();
+    link.href = url; link.download = `lernro-recovery-${id}.zip`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     return 'Backup downloaded. Your unsaved changes are still kept here.';
   };

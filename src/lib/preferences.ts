@@ -35,7 +35,7 @@ export function applyPreferences(prefs: UserPreferences) {
 
   // ── Brand colours ──────────────────────────────────────────────────────────
   // Accent, background and sidebar colours are no longer user-customisable:
-  // StudySync always uses its brand palette from globals.css. Clear any inline
+  // Lernro always uses its brand palette from globals.css. Clear any inline
   // overrides an older build may have set so everyone gets the brand look.
   for (const prop of LEGACY_COLOR_PROPS) r.style.removeProperty(prop);
 

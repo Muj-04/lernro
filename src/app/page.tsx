@@ -516,7 +516,7 @@ export default function LandingPage() {
           flexWrap: 'wrap', gap: 12,
         }}>
           <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.25)', margin: 0 }}>
-            © 2026 StudySync. All rights reserved.
+            © 2026 Lernro. All rights reserved.
           </p>
           <p style={{ fontSize: 13, margin: 0, display: 'flex', gap: 18 }}>
             <Link href="/privacy" style={{ color: 'rgba(255,255,255,0.55)', textDecoration: 'underline' }}>Privacy Policy</Link>

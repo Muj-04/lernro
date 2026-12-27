@@ -1,4 +1,4 @@
-const CACHE = 'studysync-v3'; // v3: adds the offline page
+const CACHE = 'lernro-v1'; // a new name drops the old cache, so the offline page shows the new name
 
 // Shown when a page cannot be loaded (no connection). It has to be cached at
 // install time: it is needed exactly when nothing can be fetched.

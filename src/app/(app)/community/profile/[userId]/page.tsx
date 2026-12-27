@@ -211,7 +211,7 @@ export default function ProfilePage({ params }: { params: Promise<{ userId: stri
         background: 'var(--bg-app)', position: 'sticky', top: 0, zIndex: 20,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-1)' }}>StudySync</span>
+          <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-1)' }}>Lernro</span>
           <nav style={{ display: 'flex', gap: 2 }}>
             {navLinks.map(({ label, href, active }) => (
               <a key={label} href={href} style={{

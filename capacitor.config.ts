@@ -1,6 +1,6 @@
 const config = {
   appId: 'com.studysync.app',
-  appName: 'StudySync',
+  appName: 'Lernro',
   webDir: 'out',
   server: {
     url: 'http://10.0.2.2:3000',
@@ -8,7 +8,7 @@ const config = {
     androidScheme: 'https',
   },
   android: {
-    overrideUserAgent: 'StudySync/1.0 Android',
+    overrideUserAgent: 'Lernro/1.0 Android',
     captureInput: true,
     webContentsDebuggingEnabled: true,
   },

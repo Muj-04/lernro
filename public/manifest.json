@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "StudySync",
-  "short_name": "StudySync",
+  "name": "Lernro",
+  "short_name": "Lernro",
   "description": "Collaborative PDF Study Workspace",
   "start_url": "/workspace",
   "scope": "/",

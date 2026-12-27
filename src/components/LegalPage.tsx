@@ -8,7 +8,7 @@ export default function LegalPage({ title, children }: { title: string; children
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Link href="/" className={styles.brand}>StudySync</Link>
+        <Link href="/" className={styles.brand}>Lernro</Link>
         <nav aria-label="Legal">
           <Link href="/privacy">Privacy Policy</Link>
           <Link href="/terms">Terms of Service</Link>
