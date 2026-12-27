@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
@@ -9,7 +9,8 @@ import styles from './reset-password.module.css';
 import BrandMark from '@/components/BrandMark';
 import Wordmark from '@/components/Wordmark';
 
-type Status = 'loading' | 'ready' | 'invalid' | 'done';
+// 'confirm': the link is here but not used yet (see the Continue button).
+type Status = 'loading' | 'confirm' | 'ready' | 'invalid' | 'done';
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
@@ -73,6 +74,8 @@ export default function ResetPasswordPage() {
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  // The one-time token from the link, kept until the person presses Continue.
+  const pendingToken = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,13 +103,13 @@ export default function ResetPasswordPage() {
     }
 
     if (isTokenHashRecovery && tokenHash) {
-      // Drop the one-time token from the address bar and history before using it.
-      window.history.replaceState(null, '', initialUrl.pathname);
-      const supabase = createClient();
-      void supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' }).then(({ data, error: verifyError }) => {
-        if (!cancelled) setStatus(!verifyError && data.session ? 'ready' : 'invalid');
-      });
-      return () => { cancelled = true; };
+      // The token works once. Do not use it just because the page was opened:
+      // mail security scanners (common on university mail) open every link
+      // and run the page, which used the token up before the student arrived,
+      // who then saw "Link expired". It is used when Continue is pressed.
+      pendingToken.current = tokenHash;
+      const timer = window.setTimeout(() => { if (!cancelled) setStatus('confirm'); }, 0);
+      return () => { cancelled = true; window.clearTimeout(timer); };
     }
 
     const supabase = createClient();
@@ -142,6 +145,17 @@ export default function ResetPasswordPage() {
     };
   }, []);
 
+  const handleContinue = async () => {
+    const tokenHash = pendingToken.current;
+    if (!tokenHash) { setStatus('invalid'); return; }
+    pendingToken.current = null;
+    setStatus('loading');
+    // Drop the one-time token from the address bar and history before using it.
+    window.history.replaceState(null, '', window.location.pathname);
+    const { data, error: verifyError } = await createClient().auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
+    setStatus(!verifyError && data.session ? 'ready' : 'invalid');
+  };
+
   const handleSubmit = async () => {
     if (!password) { setError('Please enter a new password.'); return; }
     if (password.length < 8) { setError('Password must be at least 8 characters.'); return; }
@@ -168,6 +182,22 @@ export default function ResetPasswordPage() {
           <span className={styles.spinner} aria-hidden="true" />
           <h2>Verifying your reset link</h2>
           <p>Please wait while we securely prepare your password reset.</p>
+        </div>
+      </ResetShell>
+    );
+  }
+
+  if (status === 'confirm') {
+    return (
+      <ResetShell>
+        <div className={styles.stateContent}>
+          <span className={styles.stateEyebrow}>SECURE PASSWORD RESET</span>
+          <h2>Choose a new password</h2>
+          <p>Press Continue to set a new password for your account. This link works once.</p>
+          <button type="button" className={styles.primaryLink} onClick={() => { void handleContinue(); }}>
+            Continue
+          </button>
+          <Link href="/login" className={styles.secondaryLink}>Back to Login</Link>
         </div>
       </ResetShell>
     );
