@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { isInsideDialog, isTypingTarget, spaceBelongsToTarget } from '@/lib/shortcutScope';
 import {
   ArrowLeft, BookOpen, Brain, CalendarClock, Check, ChevronLeft, ChevronRight,
   Clock3, FileText, Flame, Layers, MoreHorizontal, Plus, RotateCcw, Search,
@@ -123,7 +124,9 @@ function StudyMode({ deck, onExit, onChanged }: { deck: FlashcardDeck; onExit: (
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.code === 'Space') { e.preventDefault(); setRevealed((v) => !v); }
+      // Not while typing, and Space stays with a button it is pressing.
+      if (isTypingTarget(e.target) || isInsideDialog(e.target)) return;
+      if (e.code === 'Space') { if (spaceBelongsToTarget(e.target)) return; e.preventDefault(); setRevealed((v) => !v); }
       if (e.key === 'ArrowRight') next();
       if (e.key === 'ArrowLeft') { setRevealed(false); setIndex((i) => cards.length ? (i - 1 + cards.length) % cards.length : 0); }
     };

@@ -1,6 +1,7 @@
 'use client';
 import { AlertTriangle } from 'lucide-react';
 import { GhostBtn } from './controls';
+import { DialogKeys } from '@/components/DialogKeys';
 
 export function ConfirmModal({ title, body, confirmLabel, onConfirm, onCancel, loading, error }: {
   title: string; body: string; confirmLabel: string;
@@ -13,18 +14,20 @@ export function ConfirmModal({ title, body, confirmLabel, onConfirm, onCancel, l
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: 16,
     }}>
-      <div style={{
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-body" style={{
         width: '100%', maxWidth: 400,
         background: 'var(--bg-panel)',
         backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
         border: '1px solid rgba(255,255,255,0.1)',
         borderRadius: 4, padding: 24,
       }}>
+        {/* Focus starts on Cancel: Enter must not confirm something that cannot be undone. */}
+        <DialogKeys onClose={loading ? undefined : onCancel} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
           <AlertTriangle size={18} style={{ color: '#ef4444', flexShrink: 0 }} />
-          <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}>{title}</h3>
+          <h3 id="confirm-modal-title" style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}>{title}</h3>
         </div>
-        <p style={{ margin: '0 0 20px', fontSize: 13, color: 'var(--text-2)', lineHeight: 1.6 }}>{body}</p>
+        <p id="confirm-modal-body" style={{ margin: '0 0 20px', fontSize: 13, color: 'var(--text-2)', lineHeight: 1.6 }}>{body}</p>
         {error && <p role="alert" style={{ color: '#ef4444', fontSize: 13 }}>{error}</p>}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <GhostBtn onClick={onCancel} disabled={loading}>Cancel</GhostBtn>

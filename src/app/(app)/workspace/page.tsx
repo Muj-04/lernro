@@ -18,6 +18,8 @@ import { deletePendingDocumentNotes } from '@/lib/documentLocalData';
 import { useEffect, useState, useCallback, useRef, useMemo, useSyncExternalStore } from 'react';
 import { adoptMergedDocumentRevision, listDocumentWrites } from '@/lib/documentOutbox';
 import { couldNotOpenMessage, describeSaveState, SAVE_CHECK_SETTLE_MS } from '@/lib/saveCheck';
+import { arrowsBelongToTarget, isInsideDialog, isTypingTarget, singleKeyShortcutsEnabled, spaceBelongsToTarget } from '@/lib/shortcutScope';
+import { DialogKeys } from '@/components/DialogKeys';
 import { DOCUMENT_WRITES_RETRIED_EVENT, retryPendingDocumentWrites } from '@/lib/supabase/documentCollections';
 import {
   BookOpen, X, PanelLeft, PanelRight,
@@ -1030,7 +1032,11 @@ export default function WorkspacePage() {
   // ── Keyboard shortcuts ────────────────────────────────────────────────────
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      const inInput = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      // Typing, or picking a value: the key belongs to that field.
+      const inInput = isTypingTarget(e.target);
+      // A dialog is open: the page behind it does not react to keys (the
+      // dialog handles its own Escape).
+      if (isInsideDialog(e.target) || document.querySelector('[aria-modal="true"]')) return;
 
       // Escape always works
       if (e.key === 'Escape') {
@@ -1047,12 +1053,16 @@ export default function WorkspacePage() {
 
       if (inInput) return;
 
-      if (e.key === 'ArrowRight') { goVirtualNext(); return; }
-      if (e.key === 'ArrowLeft')  { goVirtualPrev(); return; }
+      // Arrow keys turn the page, unless they are moving within a control
+      // (a tab being reordered, a slider, a menu).
+      if (!arrowsBelongToTarget(e.target)) {
+        if (e.key === 'ArrowRight') { goVirtualNext(); return; }
+        if (e.key === 'ArrowLeft')  { goVirtualPrev(); return; }
+      }
       if (e.key === '?') { setShortcutsOpen(o => !o); return; }
 
-      // Tool shortcuts (no modifier keys)
-      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Tool shortcuts (no modifier keys). They can be switched off in Settings.
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && singleKeyShortcutsEnabled()) {
         const atSetTool    = showSplitRef.current && activeSideRef.current === 'right' ? setRightTool    : setLeftTool;
         const atSetPenType = showSplitRef.current && activeSideRef.current === 'right' ? setRightPenType : setLeftPenType;
         if (e.key === 'p' || e.key === 'P') { atSetTool('pen');    atSetPenType('normal');      return; }
@@ -1063,7 +1073,8 @@ export default function WorkspacePage() {
         if ((e.key === 'n' || e.key === 'N') && hasDocumentRef.current) {
           handleInsertBlankPage(); return;
         }
-        if (e.key === ' ') {
+        // Space plays a recording, unless it is pressing the button it is on.
+        if (e.key === ' ' && !spaceBelongsToTarget(e.target)) {
           e.preventDefault();
           voiceNoteListRef.current?.playPause();
           return;
@@ -2260,7 +2271,8 @@ export default function WorkspacePage() {
       {/* ══ Re-upload modal (PDF not available locally) ══ */}
       {reopenModal && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={() => { setReopenModal(null); pendingOpenRef.current = null; }}>
-          <div style={{ background: 'var(--bg-float)', backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)', border: '1px solid var(--bg-float-border)', boxShadow: 'var(--shadow-float)', borderRadius: 4, padding: '28px', width: 400, maxWidth: '90vw' }} onClick={(e) => e.stopPropagation()}>
+          <div style={{ background: 'var(--bg-float)', backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)', border: '1px solid var(--bg-float-border)', boxShadow: 'var(--shadow-float)', borderRadius: 4, padding: '28px', width: 400, maxWidth: '90vw' }} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Open Document">
+            <DialogKeys onClose={() => { setReopenModal(null); pendingOpenRef.current = null; }} />
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--text-1)' }}>Open Document</h3>
               <button onClick={() => { setReopenModal(null); pendingOpenRef.current = null; }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', display: 'flex' }}><X size={16} /></button>
@@ -2307,6 +2319,7 @@ export default function WorkspacePage() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
+              role="dialog" aria-modal="true" aria-label="Plan limit reached"
               style={{
                 width: '100%', maxWidth: 400,
                 background: 'var(--bg-float)',
@@ -2317,6 +2330,7 @@ export default function WorkspacePage() {
                 display: 'flex', flexDirection: 'column', gap: 14,
               }}
             >
+              <DialogKeys onClose={() => setLimitModal(null)} />
               <p style={{ margin: 0, fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-3)' }}>
                 {PLAN_LABELS[userPlan]} Plan Limit
               </p>
@@ -2368,6 +2382,7 @@ export default function WorkspacePage() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
+              role="alertdialog" aria-modal="true" aria-label="Delete document"
               style={{
                 width: '100%', maxWidth: 380,
                 background: 'var(--bg-float)',
@@ -2378,6 +2393,7 @@ export default function WorkspacePage() {
                 display: 'flex', flexDirection: 'column', gap: 14,
               }}
             >
+              <DialogKeys onClose={() => setConfirmRemoveDocId(null)} />
               <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--text-1)' }}>
                 Delete &ldquo;{docToRemove?.name ?? 'this document'}&rdquo;?
               </p>
@@ -2433,7 +2449,9 @@ export default function WorkspacePage() {
               display: 'flex', flexDirection: 'column', gap: 16,
             }}
             onClick={(e) => e.stopPropagation()}
+            role="dialog" aria-modal="true" aria-label="Study room"
           >
+            <DialogKeys onClose={roomModal === 'done' ? () => { setRoomModal('idle'); setRoomUrl(''); } : undefined} />
             {roomModal === 'creating' ? (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

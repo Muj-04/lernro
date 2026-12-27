@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { KEYS, storageGet, storageSet } from '@/lib/storage';
+import { setSingleKeyShortcutsEnabled, singleKeyShortcutsEnabled } from '@/lib/shortcutScope';
 import { loadUserPreferences, saveUserPreferences } from '@/lib/supabase/db';
 import { FieldLabel, SectionTitle, SubLabel, ChipRow, Chip } from './controls';
 
@@ -10,6 +11,12 @@ export function WorkspaceSection() {
   const [bgTheme, setBgTheme]     = useState<'white' | 'dark'>('dark');
   const [defaultZoom, setDefaultZoom] = useState<number>(100);
   const [viewMode, setViewMode]   = useState<'page' | 'scroll'>('page');
+  const [singleKeys, setSingleKeys] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSingleKeys(singleKeyShortcutsEnabled()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const changeSingleKeys = (enabled: boolean) => { setSingleKeys(enabled); setSingleKeyShortcutsEnabled(enabled); };
 
   useEffect(() => {
     loadUserPreferences().then((prefs) => {
@@ -81,6 +88,16 @@ export function WorkspaceSection() {
           </span>
         </div>
         <SubLabel>{t('set_ws_zoom_hint')}</SubLabel>
+      </div>
+
+      {/* Single-key shortcuts */}
+      <div style={{ marginTop: 24 }}>
+        <FieldLabel>{t('set_ws_single_keys')}</FieldLabel>
+        <ChipRow>
+          <Chip active={singleKeys} onClick={() => changeSingleKeys(true)}>{t('set_ws_single_keys_on')}</Chip>
+          <Chip active={!singleKeys} onClick={() => changeSingleKeys(false)}>{t('set_ws_single_keys_off')}</Chip>
+        </ChipRow>
+        <SubLabel>{t('set_ws_single_keys_hint')}</SubLabel>
       </div>
     </div>
   );
