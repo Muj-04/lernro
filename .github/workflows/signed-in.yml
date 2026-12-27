@@ -36,7 +36,13 @@ jobs:
           mkdir -p .browser-stack/supabase
           cp e2e/signed-in/local-supabase.toml .browser-stack/supabase/config.toml
           cp -r supabase/migrations .browser-stack/supabase/migrations
-          supabase start --workdir .browser-stack
+          # A start can fail on a busy machine (a port taken, an image pull cut short): try again.
+          for attempt in 1 2 3; do
+            if supabase start --workdir .browser-stack; then break; fi
+            if [ "$attempt" = 3 ]; then echo "The local Supabase did not start."; exit 1; fi
+            supabase stop --workdir .browser-stack --no-backup || true
+            sleep 10
+          done
           supabase status --workdir .browser-stack -o json > .browser-stack/status.json
           node -e '
             const status = require("./.browser-stack/status.json");
