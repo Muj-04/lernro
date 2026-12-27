@@ -1,12 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Signed-in browser checks: a real browser against the built app and a real,
+// Signed-in browser checks: a real browser against the app and a real,
 // throwaway Supabase on this machine with every migration applied.
 //
 //   supabase start        (in a scratch folder: see .github/workflows/signed-in.yml)
 //   NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and
 //   SUPABASE_SERVICE_ROLE_KEY set to that Supabase's values
-//   npm run build && npm run test:signed-in
+//   npm run test:signed-in
+//
+// The app runs as the development server here, not as a production build: a
+// production build answers 403 to API calls from any origin but the live
+// site's (src/lib/accessPolicy.ts), so deleting the account could not be
+// checked on localhost. The production build is opened by the signed-out
+// checks (playwright.config.ts).
 //
 // The checks create and delete accounts. They refuse to run against anything
 // but a local Supabase (e2e/signed-in/helpers.ts).
@@ -33,9 +39,12 @@ export default defineConfig({
     { name: 'ipad', use: { ...devices['iPad Pro 11 landscape'] } },
   ],
   webServer: {
-    command: `npx next start -p ${PORT}`,
+    command: `npx next dev -p ${PORT}`,
     url: `http://localhost:${PORT}/login`,
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: 180_000,
+    // The server's own messages explain a failed step (for example a refused API call).
+    stdout: process.env.CI ? 'pipe' : 'ignore',
+    stderr: 'pipe',
   },
 });

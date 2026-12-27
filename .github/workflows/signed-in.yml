@@ -1,6 +1,6 @@
 name: Signed-in browser checks
-# A real browser against the built app and a throwaway Supabase that runs
-# inside this job with every migration applied: sign up, sign in, add a
+# A real browser against the app and a throwaway Supabase that runs inside
+# this job with every migration applied: sign up, sign in, add a
 # document, draw, write a note, bookmark, load the page again, delete the
 # account. Chromium at desktop size and WebKit (the engine behind Safari) at
 # iPad size.
@@ -54,10 +54,8 @@ jobs:
       - run: npm ci
       - name: Install the test browsers
         run: npx playwright install --with-deps chromium webkit
-      - name: Production build against the local Supabase
-        run: npm run build
-        env:
-          NEXT_TELEMETRY_DISABLED: '1'
+      # The app runs as the development server: a production build refuses API
+      # calls from localhost (see playwright.signed-in.config.ts).
       - name: Signed-in browser checks
         run: npm run test:signed-in
         env:
