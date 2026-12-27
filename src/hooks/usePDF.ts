@@ -174,12 +174,18 @@ export function usePDF({ persist = true, ownerId }: { persist?: boolean; ownerId
         setActiveDocumentId(doc.id);
       } else {
         const url = URL.createObjectURL(file);
-        const pdfjs = await getPDFJS();
-        const pdf = await pdfjs.getDocument({ url }).promise;
-        pageCount = pdf.numPages;
-        await pdf.loadingTask.destroy();
-        if (persist) await savePdfBlob(id, file, { filename: file.name, fingerprint }, ownerId ?? undefined);
-        assertCurrent();
+        try {
+          const pdfjs = await getPDFJS();
+          const pdf = await pdfjs.getDocument({ url }).promise;
+          pageCount = pdf.numPages;
+          await pdf.loadingTask.destroy();
+          if (persist) await savePdfBlob(id, file, { filename: file.name, fingerprint }, ownerId ?? undefined);
+          assertCurrent();
+        } catch (error) {
+          // A damaged or password-protected file: do not keep its address alive.
+          URL.revokeObjectURL(url);
+          throw error;
+        }
         const doc: PDFDocument = {
           id,
           name: file.name.replace(/\.pdf$/i, ''),

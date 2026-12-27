@@ -14,9 +14,13 @@ const VISUALLY_HIDDEN: React.CSSProperties = {
 interface Props {
   onFilesAdded: (files: File[]) => void;
   compact?: boolean;
+  /** Told why a chosen file was refused. The compact button has no room to say it itself. */
+  onRejected?: (message: string) => void;
 }
 
-export default function PDFUploader({ onFilesAdded, compact = false }: Props) {
+const shortName = (name: string) => (name.length > 40 ? `${name.slice(0, 37)}…` : name);
+
+export default function PDFUploader({ onFilesAdded, compact = false, onRejected }: Props) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [inputFocused, setInputFocused] = useState(false);
@@ -36,11 +40,16 @@ export default function PDFUploader({ onFilesAdded, compact = false }: Props) {
       const rejected = results.filter((r) => !r.result.valid);
       const accepted  = results.filter((r) => r.result.valid).map((r) => r.file);
       if (rejected.length > 0) {
-        setUploadError(rejected[0].result.error ?? 'Invalid file.');
+        const reason = rejected[0].result.error ?? 'Invalid file.';
+        const message = rejected.length === 1
+          ? `"${shortName(rejected[0].file.name)}" was not added. ${reason}`
+          : `${rejected.length} files were not added. ${reason}`;
+        setUploadError(message);
+        onRejected?.(message);
       }
       if (accepted.length > 0) onFilesAdded(accepted);
     },
-    [onFilesAdded],
+    [onFilesAdded, onRejected],
   );
 
   const onDragEnter = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); dragCounter.current += 1; setIsDragging(true); };
