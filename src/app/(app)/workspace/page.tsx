@@ -17,10 +17,11 @@ import { useTextNotes } from '@/hooks/useTextNotes';
 import { deletePendingDocumentNotes } from '@/lib/documentLocalData';
 import { useEffect, useState, useCallback, useRef, useMemo, useSyncExternalStore } from 'react';
 import { adoptMergedDocumentRevision, listDocumentWrites } from '@/lib/documentOutbox';
+import { couldNotOpenMessage, describeSaveState, SAVE_CHECK_SETTLE_MS } from '@/lib/saveCheck';
 import { DOCUMENT_WRITES_RETRIED_EVENT, retryPendingDocumentWrites } from '@/lib/supabase/documentCollections';
 import {
   BookOpen, X, PanelLeft, PanelRight,
-  ChevronUp, Search, CheckCircle, Users, Share2,
+  ChevronUp, Search, CheckCircle, AlertTriangle, Users, Share2,
   Timer, Download, Upload, FileText,
 } from 'lucide-react';
 import { clampZoom } from '@/components/PDFViewer';
@@ -254,14 +255,45 @@ export default function WorkspacePage() {
   }, [exportMenuOpen]);
 
   // ── Toast ─────────────────────────────────────────────────────────────────
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; tone: 'ok' | 'problem' } | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = useCallback((msg: string) => {
+  // 'problem' is for something that did not work: it must not wear the green
+  // check, and it stays a little longer so it can be read.
+  const showToast = useCallback((msg: string, tone: 'ok' | 'problem' = 'ok') => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast(msg);
-    toastTimerRef.current = setTimeout(() => setToast(null), 3500);
+    setToast({ text: msg, tone });
+    toastTimerRef.current = setTimeout(() => setToast(null), tone === 'problem' ? 6000 : 3500);
   }, []);
+
+  // Ctrl+S: send whatever is still waiting, then say what is true. It used to
+  // show "Synced" without looking, also while saves were stuck or offline.
+  const saveCheckRunning = useRef(false);
+  const handleSaveShortcut = useCallback(async () => {
+    const owner = userIdRef.current;
+    if (saveCheckRunning.current) return;
+    if (!owner) { showToast('Still signing you in. Try again in a moment.', 'problem'); return; }
+    saveCheckRunning.current = true;
+    try {
+      showToast('Checking that everything is saved…');
+      // Edits are sent a moment after they are made; give the last one that moment.
+      await new Promise(resolve => setTimeout(resolve, SAVE_CHECK_SETTLE_MS));
+      const online = typeof navigator === 'undefined' || navigator.onLine !== false;
+      if (online) {
+        await retryPendingDocumentWrites(owner).catch(() => {});
+        // A pass that was already running when the connection came back can
+        // fail for that reason alone: give what is left one more go.
+        if (listDocumentWrites(owner).some(entry => entry.status === 'pending')) {
+          await new Promise(resolve => setTimeout(resolve, SAVE_CHECK_SETTLE_MS));
+          await retryPendingDocumentWrites(owner).catch(() => {});
+        }
+      }
+      const report = describeSaveState(listDocumentWrites(owner), online);
+      showToast(report.message, report.saved ? 'ok' : 'problem');
+    } finally {
+      saveCheckRunning.current = false;
+    }
+  }, [showToast]);
 
   // ── Hooks ─────────────────────────────────────────────────────────────────
   const {
@@ -293,7 +325,7 @@ export default function WorkspacePage() {
       sessionStorage.removeItem('reopen_doc_id');
       sessionStorage.removeItem('reopen_doc_name');
       addDocument(file, reopenId).catch((error: unknown) => {
-        showToast(error instanceof Error ? error.message : 'Could not reopen this document.');
+        showToast(error instanceof Error ? error.message : 'Could not reopen this document.', 'problem');
       });
     }).catch(console.error);
   }, [addDocument, showToast]);
@@ -348,7 +380,7 @@ export default function WorkspacePage() {
     setReopenModal(null);
     pendingOpenRef.current = null;
     addDocument(file, modal.docId).catch((error: unknown) => {
-      showToast(error instanceof Error ? error.message : 'Could not reopen this document.');
+      showToast(error instanceof Error ? error.message : 'Could not reopen this document.', 'problem');
     });
   }, [reopenModal, addDocument, showToast]);
 
@@ -1065,7 +1097,7 @@ export default function WorkspacePage() {
         }
         if (e.key === 's' || e.key === 'S') {
           e.preventDefault();
-          showToast('Synced ✓');
+          void handleSaveShortcut();
           return;
         }
         if (e.key === '=' || e.key === '+') {
@@ -1089,7 +1121,7 @@ export default function WorkspacePage() {
     window.addEventListener('keydown', down);
     return () => window.removeEventListener('keydown', down);
   }, [goVirtualNext, goVirtualPrev, handleLeftZoomChange, handleRightZoomChange, handleUndo, handleRedo,
-      handleToggleBookmark, handleInsertBlankPage, showToast,
+      handleToggleBookmark, handleInsertBlankPage, showToast, handleSaveShortcut,
       setLeftTool, setRightTool, setLeftPenType, setRightPenType,
       isFullscreen, exitFullscreen]);
 
@@ -1129,7 +1161,17 @@ export default function WorkspacePage() {
     }
     let anyRestored = false;
     for (const f of files) {
-      const { isRestored, id: docId, pageCount } = await addDocument(f);
+      // One file that cannot be opened (damaged, protected by a password) must
+      // say so and must not stop the files after it.
+      let added: Awaited<ReturnType<typeof addDocument>>;
+      try {
+        added = await addDocument(f);
+      } catch (error) {
+        console.warn('[Workspace] could not open a file:', error);
+        showToast(couldNotOpenMessage(f.name, error), 'problem');
+        continue;
+      }
+      const { isRestored, id: docId, pageCount } = added;
       if (isRestored) anyRestored = true;
       if (userIdRef.current) {
         if (docId) {
@@ -1148,7 +1190,7 @@ export default function WorkspacePage() {
           })
             .catch(error => {
               if (isDocumentQuotaError(error)) { setLimitModal('documents'); return; }
-              showToast(error instanceof Error ? error.message : 'Document registration failed; source retained locally.');
+              showToast(error instanceof Error ? error.message : 'Document registration failed; source retained locally.', 'problem');
             });
         }
       }
@@ -1186,7 +1228,7 @@ export default function WorkspacePage() {
       await deleteAllDataForDocument(docId);
       if (userIdRef.current !== owner) return;
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Deletion failed; your local work is retained.');
+      showToast(error instanceof Error ? error.message : 'Deletion failed; your local work is retained.', 'problem');
       return;
     }
 
@@ -1696,7 +1738,7 @@ export default function WorkspacePage() {
                    is the slim 56px header (breadcrumb + search + identity
                    cluster). All handlers + popovers preserved verbatim. */
                 <>
-                  <PDFUploader onFilesAdded={handleFilesAdded} compact />
+                  <PDFUploader onFilesAdded={handleFilesAdded} compact onRejected={message => showToast(message, 'problem')} />
 
                   {!isPPTX && (
                     <HdrBtn
@@ -2477,8 +2519,10 @@ export default function WorkspacePage() {
       {toast && (
         <div
           className="animate-slide-up"
+          role={toast.tone === 'problem' ? 'alert' : 'status'}
           style={{
             position: 'fixed', bottom: 24, right: 24, zIndex: 1000,
+            maxWidth: 'min(420px, calc(100vw - 48px))',
             display: 'flex', alignItems: 'center', gap: 10,
             padding: '11px 16px',
             borderRadius: 4,
@@ -2492,8 +2536,10 @@ export default function WorkspacePage() {
             userSelect: 'none',
           }}
         >
-          <CheckCircle size={15} style={{ color: 'var(--green)', flexShrink: 0 }} />
-          {toast}
+          {toast.tone === 'problem'
+            ? <AlertTriangle size={15} style={{ color: 'var(--red)', flexShrink: 0 }} />
+            : <CheckCircle size={15} style={{ color: 'var(--green)', flexShrink: 0 }} />}
+          {toast.text}
         </div>
       )}
     </div>
