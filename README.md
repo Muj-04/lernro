@@ -296,6 +296,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npx tsc --noEmit` | Run an explicit TypeScript check |
 | `npm test` | Run the unit and database tests (no browser, no network) |
 | `npm run test:browser` | Open the built app in real browsers, signed out: public pages at iPad, iPhone and desktop sizes, and the installed app without a connection. Run `npx playwright install chromium webkit` once, and `npm run build` first |
+| `npm run test:signed-in` | A real browser, signed in, against a throwaway local Supabase with every migration applied: sign up, sign in, add a document, draw, write a note, bookmark, load the page again, delete the account. Needs Docker and the Supabase CLI; the steps are in `.github/workflows/signed-in.yml`, which runs it on every pull request. It refuses any Supabase that is not on this machine. |
 
 ### Reports and blocking
 

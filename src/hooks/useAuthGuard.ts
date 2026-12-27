@@ -4,6 +4,21 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { loginPathForCurrentPage } from '@/lib/supabase/signedInUser';
 
+// Set when the page is about to leave on purpose after a sign-out it caused
+// itself (the account was just deleted and the home page loads next). A full
+// page load follows, which resets it.
+let leavingOnPurpose = false;
+
+/**
+ * The sign-out that follows must not send the visitor to the sign-in page.
+ * After an account deletion the guard's redirect raced the load of the home
+ * page, and in Safari it won: the person landed on "Log in" (with a way back
+ * to Settings) right after deleting the account.
+ */
+export function expectSignOutWithoutRedirect() {
+  leavingOnPurpose = true;
+}
+
 /**
  * Client-side auth guard for protected pages.
  *
@@ -25,7 +40,7 @@ export function useAuthGuard() {
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') router.replace(loginPathForCurrentPage());
+      if (event === 'SIGNED_OUT' && !leavingOnPurpose) router.replace(loginPathForCurrentPage());
     });
 
     return () => {

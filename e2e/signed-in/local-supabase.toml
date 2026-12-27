@@ -1,0 +1,77 @@
+# A throwaway Supabase for the signed-in browser checks
+# (.github/workflows/signed-in.yml copies this file to a scratch folder as
+# supabase/config.toml, next to a copy of supabase/migrations, and starts it).
+#
+# It is kept out of supabase/ on purpose: commands such as
+# `supabase config push` read supabase/config.toml and send it to the linked
+# (live) project.
+project_id = "studysync-browser-checks"
+
+# Ports under 32768 on purpose. The usual ones (54321 and up) are in the range
+# Linux hands out for outgoing connections, and on a CI machine one of them
+# was already taken once ("failed to bind host port 0.0.0.0:54324").
+
+[api]
+enabled = true
+port = 14321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 14322
+shadow_port = 14320
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = false
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = false
+
+# Sign-up sends a confirmation email, as in production; this catches it.
+[local_smtp]
+enabled = true
+port = 14324
+
+[storage]
+enabled = true
+file_size_limit = "100MiB"
+
+[storage.s3_protocol]
+enabled = false
+
+[storage.vector]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://localhost:3100"
+additional_redirect_urls = ["http://localhost:3100/auth/callback"]
+jwt_expiry = 3600
+enable_signup = true
+minimum_password_length = 8
+
+# The checks sign up and sign in several times within a minute.
+[auth.rate_limit]
+email_sent = 100
+sign_in_sign_ups = 300
+token_verifications = 300
+
+[auth.email]
+enable_signup = true
+# As in production: a new account cannot sign in before its address is confirmed.
+enable_confirmations = true
+double_confirm_changes = true
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

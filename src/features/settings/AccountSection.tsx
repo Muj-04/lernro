@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useRef, useState, useCallback } from 'react';
+import { expectSignOutWithoutRedirect } from '@/hooks/useAuthGuard';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Trash2, LogOut } from 'lucide-react';
@@ -169,6 +170,8 @@ export function AccountSection({
     // always leave the settings page even if local cleanup fails.
     // Cleanup is bounded: an IndexedDB delete can wait on another open tab.
     // A full page load then drops everything this tab still holds in memory.
+    // The home page loads next, not the sign-in page the guard would pick.
+    expectSignOutWithoutRedirect();
     try {
       await Promise.race([
         (async () => { await sb.auth.signOut({ scope: 'local' }); await clearLocalUserData(); })(),

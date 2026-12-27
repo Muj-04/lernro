@@ -7,9 +7,20 @@ const DB_VERSION = 1;
 
 export interface StoredPdf { blob: Blob; filename?: string; fingerprint?: string }
 
+/**
+ * How a file is kept where the browser cannot store a Blob in IndexedDB
+ * (Safari in a private window: "Error preparing Blob/File data to be stored in
+ * object store"). The same bytes as a plain buffer are accepted there.
+ */
+interface StoredPdfBytes { bytes: ArrayBuffer; type: string; filename?: string; fingerprint?: string }
+
 function asStoredPdf(value: unknown): StoredPdf | null {
   if (value instanceof Blob) return { blob: value, filename: typeof File !== 'undefined' && value instanceof File ? value.name : undefined };
   if (value && typeof value === 'object' && 'blob' in value && value.blob instanceof Blob) return value as StoredPdf;
+  if (value && typeof value === 'object' && 'bytes' in value && value.bytes instanceof ArrayBuffer) {
+    const stored = value as StoredPdfBytes;
+    return { blob: new Blob([stored.bytes], { type: stored.type || 'application/pdf' }), filename: stored.filename, fingerprint: stored.fingerprint };
+  }
   return null;
 }
 
@@ -39,13 +50,30 @@ function readEntry(db: IDBDatabase, docId: string): Promise<StoredPdf | null> {
   });
 }
 
-function writeEntry(db: IDBDatabase, docId: string, entry: StoredPdf): Promise<void> {
+function putValue(db: IDBDatabase, docId: string, value: StoredPdf | StoredPdfBytes): Promise<void> {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put(entry, docId);
+    // Safari reports a refused Blob with no error object at all; never reject with null.
+    const fail = () => reject(tx.error ?? new Error('This browser could not keep the file.'));
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    tx.onerror = fail;
+    tx.onabort = fail;
+    try { tx.objectStore(STORE).put(value, docId); } catch (error) { reject(error); }
   });
+}
+
+async function writeEntry(db: IDBDatabase, docId: string, entry: StoredPdf): Promise<void> {
+  try {
+    await putValue(db, docId, entry);
+  } catch (blobError) {
+    // Before, adding a document in such a browser did nothing and said nothing.
+    const { blob, ...rest } = entry;
+    try {
+      await putValue(db, docId, { ...rest, bytes: await blob.arrayBuffer(), type: blob.type });
+    } catch {
+      throw blobError;
+    }
+  }
 }
 
 function removeBlob(db: IDBDatabase, docId: string): Promise<void> {
