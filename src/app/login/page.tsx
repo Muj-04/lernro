@@ -30,7 +30,7 @@ function GoogleIcon() {
 
 function LoginWorkspacePreview() {
   return (
-    <div className="workspace-preview" aria-label="StudySync workspace preview">
+    <div className="workspace-preview" aria-label="Lernro workspace preview">
       <div className="workspace-preview-body">
         <aside>
           <b><BrandMark size={13} /> <Wordmark tone="light" /></b>
@@ -190,7 +190,7 @@ export default function LoginPage() {
         <Link href="/" className="login-brand"><BrandMark size={32} /><Wordmark tone="light" /></Link>
         <div className="story-copy">
           <h1>Your notes,<br />flashcards,<br />and study groups<br /><span>in one place.</span></h1>
-          <p>Organize your academic life, understand difficult material, and prepare for exams with StudySync.</p>
+          <p>Organize your academic life, understand difficult material, and prepare for exams with Lernro.</p>
         </div>
         <div className="login-visual">
           <div className="login-students" aria-hidden="true">

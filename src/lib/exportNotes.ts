@@ -49,7 +49,7 @@ export async function exportAsPDF(data: ExportData): Promise<void> {
   }
 
   // Header
-  addText('StudySync', 10, [100, 110, 210], true);
+  addText('Lernro', 10, [100, 110, 210], true);
   y += 4;
   addText(data.docName, 18, [20, 20, 40], true);
   y += 8;
@@ -98,7 +98,7 @@ export async function exportAsDocx(data: ExportData): Promise<void> {
   // Header
   children.push(
     new Paragraph({
-      children: [new TextRun({ text: 'StudySync', color: '5965D9', size: 18, bold: true })],
+      children: [new TextRun({ text: 'Lernro', color: '5965D9', size: 18, bold: true })],
     }),
     new Paragraph({
       text: data.docName,
@@ -155,7 +155,7 @@ export async function exportAsDocx(data: ExportData): Promise<void> {
     new Paragraph({
       alignment: AlignmentType.RIGHT,
       spacing: { before: 480 },
-      children: [new TextRun({ text: `Exported from StudySync — ${new Date().toLocaleDateString()}`, color: '999999', size: 18 })],
+      children: [new TextRun({ text: `Exported from Lernro — ${new Date().toLocaleDateString()}`, color: '999999', size: 18 })],
     }),
   );
 

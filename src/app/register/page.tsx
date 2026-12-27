@@ -202,8 +202,8 @@ export default function RegisterPage() {
 
   return (
     <main className={styles.page}>
-      <section className={styles.storyPanel} aria-label="Why students choose StudySync">
-        <Link href="/" className={styles.brand} aria-label="StudySync home">
+      <section className={styles.storyPanel} aria-label="Why students choose Lernro">
+        <Link href="/" className={styles.brand} aria-label="Lernro home">
           <BrandMark size={32} />
           <Wordmark tone="light" />
         </Link>
@@ -212,7 +212,7 @@ export default function RegisterPage() {
           <div className={styles.eyebrow}><Sparkles size={14} /> Built for focused students</div>
           <h1>
             Create your
-            <span className={styles.headlineSecond}><em>StudySync</em> account</span>
+            <span className={styles.headlineSecond}><em>Lernro</em> account</span>
           </h1>
           <p>Join students who keep their documents, notes, flashcards, and study groups together in one focused workspace.</p>
         </div>
@@ -221,7 +221,7 @@ export default function RegisterPage() {
           <div className={styles.illustrationGlow} />
           <Image
             src="/register/studysync-devices.png"
-            alt="StudySync dashboard displayed on a laptop beside a mobile flashcard"
+            alt="Lernro dashboard displayed on a laptop beside a mobile flashcard"
             width={1536}
             height={1024}
             sizes="(max-width: 900px) 86vw, 48vw"
@@ -234,7 +234,7 @@ export default function RegisterPage() {
       <section className={styles.formSide}>
         <div className={styles.formGlow} />
         <div className={styles.card}>
-          <Link href="/" className={styles.mobileBrand} aria-label="StudySync home">
+          <Link href="/" className={styles.mobileBrand} aria-label="Lernro home">
             <BrandMark size={32} /><Wordmark tone="light" />
           </Link>
           <h2>Create your account</h2>

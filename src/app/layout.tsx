@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "StudySync",
+  title: "Lernro",
   description: "Your personal PDF study workspace — annotate, record, and focus.",
 };
 

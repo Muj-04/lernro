@@ -83,7 +83,7 @@ export default function LandingShowcase() {
             playsInline
             preload="metadata"
             controls={reducedMotion}
-            aria-label="Short demo of StudySync: annotating a PDF, asking AI for a summary, flashcards, a study room and the library"
+            aria-label="Short demo of Lernro: annotating a PDF, asking AI for a summary, flashcards, a study room and the library"
           />
         </div>
 
@@ -93,7 +93,7 @@ export default function LandingShowcase() {
         </button>
 
         <div className={styles.showcase}>
-          <div className={styles.tabs} role="tablist" aria-label="StudySync features">
+          <div className={styles.tabs} role="tablist" aria-label="Lernro features">
             {SHOTS.map((s, i) => {
               const Icon = s.icon;
               return (
@@ -142,7 +142,7 @@ export default function LandingShowcase() {
       </section>
 
       {tourOpen && (
-        <div className={styles.modal} role="dialog" aria-modal="true" aria-label="StudySync tour video" onClick={() => setTourOpen(false)}>
+        <div className={styles.modal} role="dialog" aria-modal="true" aria-label="Lernro tour video" onClick={() => setTourOpen(false)}>
           <div className={styles.modalBody} onClick={(e) => e.stopPropagation()}>
             <button type="button" className={styles.close} onClick={() => setTourOpen(false)} aria-label="Close video"><X size={18} /></button>
             <video

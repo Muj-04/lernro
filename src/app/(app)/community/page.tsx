@@ -68,11 +68,11 @@ function tagColor(tag: string) {
 // per-post deep links (e.g. /community/post/<id>) don't exist yet.
 async function sharePost(post: CommunityPost): Promise<'shared' | 'copied' | 'failed'> {
   const url = typeof window !== 'undefined' ? `${window.location.origin}/community` : '/community';
-  const text = `Check out "${post.title || 'this post'}" on StudySync`;
+  const text = `Check out "${post.title || 'this post'}" on Lernro`;
   if (typeof navigator !== 'undefined' && 'share' in navigator) {
     try {
       await (navigator as Navigator & { share: (data: ShareData) => Promise<void> }).share({
-        title: post.title || 'StudySync', text, url,
+        title: post.title || 'Lernro', text, url,
       });
       return 'shared';
     } catch { /* user cancelled or denied */ }

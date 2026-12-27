@@ -21,7 +21,7 @@ const PDF_LINES = [88, 96, 78, 92, 84, 64, 91, 76, 94, 69];
 
 function ProductPreview() {
   return (
-    <div className={styles.productWrap} role="img" aria-label="StudySync workspace preview showing PDF notes, highlights, flashcards, study rooms, and the AI assistant">
+    <div className={styles.productWrap} role="img" aria-label="Lernro workspace preview showing PDF notes, highlights, flashcards, study rooms, and the AI assistant">
       <div className={styles.productGlow} />
       <div className={styles.browserFrame}>
         <div className={styles.browserBar}>
@@ -85,7 +85,7 @@ function ProductPreview() {
             <div className={styles.panelTabs}><span>Notes</span><span className={styles.panelTabActive}>AI Assistant</span></div>
             <div className={styles.aiPrompt}><Bot size={13} /> Explain this section simply</div>
             <div className={styles.aiAnswer}>
-              <span><Sparkles size={11} /> StudySync AI</span>
+              <span><Sparkles size={11} /> Lernro AI</span>
               <p>Memory strengthens when new ideas connect to knowledge you already understand.</p>
             </div>
             <div className={styles.noteCard}>
@@ -156,7 +156,7 @@ export default function LandingHero() {
         </div>
       </div>
 
-      <aside className={styles.authSide} aria-label="StudySync account access">
+      <aside className={styles.authSide} aria-label="Lernro account access">
         <div className={styles.authGlow} />
         <div className={styles.authCard}>
           <BrandMark size={46} className={styles.cardLogo} style={{ background: 'none', boxShadow: 'none' }} />

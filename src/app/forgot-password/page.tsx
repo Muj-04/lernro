@@ -25,7 +25,7 @@ import Wordmark from '@/components/Wordmark';
 
 function Brand() {
   return (
-    <Link href="/" className={styles.brand} aria-label="StudySync home">
+    <Link href="/" className={styles.brand} aria-label="Lernro home">
       <BrandMark size={34} />
       <Wordmark tone="light" />
     </Link>
@@ -34,7 +34,7 @@ function Brand() {
 
 function RecoveryVisual() {
   return (
-    <div className={styles.recoveryVisual} role="img" aria-label="StudySync password recovery illustration">
+    <div className={styles.recoveryVisual} role="img" aria-label="Lernro password recovery illustration">
       <div className={styles.recoveryGlow} aria-hidden="true" />
       <Image
         src="/landing/studysync-students.png"
@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className={styles.page}>
-      <section className={styles.storyPanel} aria-label="About StudySync">
+      <section className={styles.storyPanel} aria-label="About Lernro">
         <Brand />
         <div className={styles.storyContent}>
           <div className={styles.storyCopy}>
@@ -110,7 +110,7 @@ export default function ForgotPasswordPage() {
 
           <RecoveryVisual />
 
-          <div className={styles.storyBenefits} aria-label="StudySync benefits">
+          <div className={styles.storyBenefits} aria-label="Lernro benefits">
             <span><ShieldCheck size={17} /><span><strong>Your data is safe</strong><small>Private notes and personal data.</small></span></span>
             <span><Cloud size={17} /><span><strong>Your progress stays</strong><small>Your study progress remains intact.</small></span></span>
             <span><Sparkles size={17} /><span><strong>Recover with ease</strong><small>Get back to focused studying.</small></span></span>

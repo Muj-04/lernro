@@ -84,9 +84,9 @@ test('in-app logo has no box: the mark is a transparent RGBA image', () => {
   assert.doesNotMatch(read('src/components/BrandMark.tsx'), /borderRadius/, 'no rounded tile');
 });
 
-test('wordmark: "Study" inherits the text colour, "Sync" is brand purple', () => {
+test('wordmark: "Lern" inherits the text colour, "ro" is brand purple', () => {
   const src = read('src/components/Wordmark.tsx');
-  assert.match(src, /Study<span[^>]*color: SYNC_COLOR\[tone\][^>]*>Sync<\/span>/);
+  assert.match(src, /Lern<span[^>]*color: SYNC_COLOR\[tone\][^>]*>ro<\/span>/);
   assert.match(src, /dark: '#8B5CF6'/);
   assert.match(src, /light: '#7540DF'/);
   const css = read('src/app/globals.css');

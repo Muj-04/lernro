@@ -113,7 +113,7 @@ export default function LeftRail() {
           style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer' }}>
           <Menu size={18} aria-hidden="true" />
         </button>
-        <a href="/dashboard" aria-label="StudySync dashboard" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
+        <a href="/dashboard" aria-label="Lernro dashboard" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
           <BrandMark size={24} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}><Wordmark tone="auto" /></span>
         </a>
@@ -156,7 +156,7 @@ export default function LeftRail() {
       >
         <a
           href="/dashboard"
-          aria-label="StudySync dashboard"
+          aria-label="Lernro dashboard"
           style={{
             display: 'flex',
             alignItems: 'center',

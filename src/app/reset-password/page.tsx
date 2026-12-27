@@ -17,7 +17,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
     <Link
       href="/"
       className={compact ? styles.mobileBrand : styles.brand}
-      aria-label="StudySync home"
+      aria-label="Lernro home"
     >
       <BrandMark size={compact ? 32 : 34} />
       <Wordmark tone="light" />
@@ -28,7 +28,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
 function ResetShell({ children }: { children: ReactNode }) {
   return (
     <main className={styles.page}>
-      <section className={styles.storyPanel} aria-label="About StudySync password security">
+      <section className={styles.storyPanel} aria-label="About Lernro password security">
         <Brand />
 
         <div className={styles.storyContent}>

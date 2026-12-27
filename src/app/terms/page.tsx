@@ -4,19 +4,19 @@ import LegalPage from '@/components/LegalPage';
 import { SUPPORT_EMAIL } from '@/lib/contact';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service · StudySync',
-  description: 'The rules for using StudySync.',
+  title: 'Terms of Service · Lernro',
+  description: 'The rules for using Lernro.',
 };
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service">
       <p>
-        These are the rules for using StudySync (&quot;the service&quot;). By creating an account or using the service
+        These are the rules for using Lernro (&quot;the service&quot;). By creating an account or using the service
         you agree to them. The <Link href="/privacy">Privacy Policy</Link> says how we handle your data.
       </p>
       <p>
-        StudySync is run by one person, its founder, and not yet by a company. In these terms &quot;we&quot; means
+        Lernro is run by one person, its founder, and not yet by a company. In these terms &quot;we&quot; means
         that person. When a company takes over, this page will say so.
       </p>
 
