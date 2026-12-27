@@ -307,6 +307,9 @@ const en = {
   set_priv_only_me: 'Only me',
   set_priv_only_me_hint: 'Your posts are private — only you can see them',
   set_priv_save: 'Save Privacy Settings',
+  set_priv_load_failed: 'Your privacy setting could not be loaded, so it cannot be changed right now. Check your connection.',
+  set_try_again: 'Try again',
+  set_not_saved: 'Not saved. Check your connection and try again.',
 
   // ── Settings — Workspace ──
   set_ws_title: 'Workspace',
@@ -1200,6 +1203,9 @@ const ar: typeof en = {
   set_priv_only_me: 'أنا فقط',
   set_priv_only_me_hint: 'منشوراتك خاصة — أنت فقط يمكنك رؤيتها',
   set_priv_save: 'حفظ إعدادات الخصوصية',
+  set_priv_load_failed: 'تعذّر تحميل إعداد الخصوصية، لذلك لا يمكن تغييره الآن. تحقق من اتصالك.',
+  set_try_again: 'حاول مرة أخرى',
+  set_not_saved: 'لم يتم الحفظ. تحقق من اتصالك وحاول مرة أخرى.',
 
   // ── Settings — Workspace ──
   set_ws_title: 'مساحة العمل',

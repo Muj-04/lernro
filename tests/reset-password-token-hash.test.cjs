@@ -16,7 +16,7 @@ function mount(t, href, verifyResult) {
   const previous = global.window;
   const history = [];
   global.window = {
-    location: { href, replace() {} },
+    location: { href, pathname: new URL(href).pathname, replace() {} },
     history: { replaceState: (_s, _t, url) => history.push(url) },
     setTimeout, clearTimeout,
   };
@@ -38,13 +38,35 @@ function mount(t, href, verifyResult) {
     './reset-password.module.css': { default: {} },
     '@/lib/supabase/client': { createClient: () => ({ auth }) },
   });
-  return { render: () => nodes(harness.render(Page)), calls, history };
+  const render = () => nodes(harness.render(Page));
+  /** Press the Continue button of the screen shown for a link that has not been used yet. */
+  const pressContinue = async () => {
+    const button = render().find(n => n.type === 'button' && n.props?.children === 'Continue');
+    assert.ok(button, 'a Continue button is shown');
+    button.props.onClick();
+    await settle(); await settle();
+  };
+  return { render, calls, history, pressContinue };
 }
+
+test('opening the link does not use it up: nothing is verified until Continue is pressed', async t => {
+  const page = mount(t, 'https://study.example/reset-password?token_hash=abc123&type=recovery',
+    { data: { session: { user: {} } }, error: null });
+  page.render(); await settle(); await settle();
+  // What a mail scanner does: load the page, run its scripts, leave.
+  assert.deepEqual(page.calls, [], 'the one-time token is not spent');
+  assert.deepEqual(page.history, [], 'and stays in the address, so a reload still works');
+  const tree = page.render();
+  assert.equal(tree.some(n => n.props?.id === 'new-password'), false);
+  assert.ok(tree.some(n => n.type === 'button' && n.props?.children === 'Continue'));
+  assert.equal(tree.some(n => n.props?.children === 'Link expired'), false);
+});
 
 test('token_hash recovery link verifies without a PKCE verifier and shows the form', async t => {
   const page = mount(t, 'https://study.example/reset-password?token_hash=abc123&type=recovery',
     { data: { session: { user: {} } }, error: null });
   page.render(); await settle(); await settle();
+  await page.pressContinue();
   assert.deepEqual(page.calls, [['verifyOtp', { token_hash: 'abc123', type: 'recovery' }]],
     'must not fall back to PKCE initialization');
   assert.deepEqual(page.history, ['/reset-password'], 'one-time token is removed from the address bar');
@@ -55,6 +77,7 @@ test('a used or expired token_hash shows the expired screen', async t => {
   const page = mount(t, 'https://study.example/reset-password?token_hash=used&type=recovery',
     { data: { session: null }, error: { message: 'Email link is invalid or has expired' } });
   page.render(); await settle(); await settle();
+  await page.pressContinue();
   const tree = page.render();
   assert.equal(tree.some(n => n.props?.id === 'new-password'), false);
   assert.ok(tree.some(n => n.props?.children === 'Link expired'));

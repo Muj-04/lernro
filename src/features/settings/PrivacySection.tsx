@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Check } from 'lucide-react';
-import { getUserSettings, saveUserSettings } from '@/lib/supabase/db';
+import { readUserSettings, saveUserSettings } from '@/lib/supabase/db';
 import { getBlockedUsers, unblockUser, type BlockedUser } from '@/lib/supabase/safety';
 import { isModerator } from '@/lib/supabase/moderation';
 import { FieldLabel, SectionTitle, SubLabel, PrimaryBtn } from './controls';
@@ -12,7 +12,12 @@ export function PrivacySection() {
   const { t } = useLanguage();
   const [visibility, setVisibility] = useState<'everyone' | 'friends' | 'only_me'>('everyone');
   const [saved, setSaved] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [loading, setLoading] = useState(true);
+  // The saved choice could not be read. Saving is off until it can: the
+  // screen would otherwise offer "Everyone" over a choice it does not know.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   // null: not loaded yet · 'failed': could not be read (not the same as "nobody blocked")
   const [blocked, setBlocked] = useState<BlockedUser[] | 'failed' | null>(null);
   const [unblocking, setUnblocking] = useState<string | null>(null);
@@ -41,14 +46,19 @@ export function PrivacySection() {
   };
 
   useEffect(() => {
-    getUserSettings().then((s) => {
-      setVisibility(s.communityVisibility);
+    let current = true;
+    readUserSettings().then((s) => {
+      if (!current) return;
+      if (s) setVisibility(s.communityVisibility);
+      setLoadFailed(!s);
       setLoading(false);
     });
-  }, []);
+    return () => { current = false; };
+  }, [loadAttempt]);
 
   const handleSave = async () => {
-    await saveUserSettings({ communityVisibility: visibility });
+    setSaveFailed(false);
+    if (!await saveUserSettings({ communityVisibility: visibility })) { setSaveFailed(true); return; }
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -71,7 +81,8 @@ export function PrivacySection() {
             <button
               key={value}
               onClick={() => setVisibility(value)}
-              disabled={loading}
+              disabled={loading || loadFailed}
+              aria-pressed={!loadFailed && visibility === value}
               style={{
                 display: 'flex', alignItems: 'center', gap: 12,
                 padding: '12px 16px', borderRadius: 4, textAlign: 'left',
@@ -96,11 +107,24 @@ export function PrivacySection() {
             </button>
           ))}
         </div>
+        {loadFailed && (
+          <p role="alert" style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--red)' }}>
+            {t('set_priv_load_failed')}{' '}
+            <button
+              type="button" className="text-button"
+              onClick={() => { setLoading(true); setLoadAttempt((n) => n + 1); }}
+              style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+            >
+              {t('set_try_again')}
+            </button>
+          </p>
+        )}
         <div style={{ marginTop: 16 }}>
-          <PrimaryBtn onClick={handleSave} disabled={loading}>
+          <PrimaryBtn onClick={handleSave} disabled={loading || loadFailed}>
             {saved ? <><Check size={13} /> {t('common_done')}</> : t('set_priv_save')}
           </PrimaryBtn>
         </div>
+        {saveFailed && <p role="alert" style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--red)' }}>{t('set_not_saved')}</p>}
       </div>
 
       <div style={{ marginBottom: 28 }}>
