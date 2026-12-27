@@ -4,7 +4,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadSource } = require('./load-source.cjs');
 const { createHookHarness } = require('./hook-harness.cjs');
-const settle = () => new Promise(resolve => setImmediate(resolve));
+// The page moves to its next screen from a 0 ms timer, so wait for a timer
+// turn (an immediate can run before it).
+const settle = () => new Promise(resolve => setTimeout(resolve, 10));
 function nodes(tree) {
   if (!tree || typeof tree !== 'object') return [];
   if (Array.isArray(tree)) return tree.flatMap(nodes);
