@@ -320,6 +320,10 @@ const en = {
   set_ws_view_hint: 'Applied when you open a new document.',
   set_ws_zoom: 'Default zoom level',
   set_ws_zoom_hint: 'The zoom level used when you first open a document.',
+  set_ws_single_keys: 'Single-key shortcuts',
+  set_ws_single_keys_on: 'On',
+  set_ws_single_keys_off: 'Off',
+  set_ws_single_keys_hint: 'P, M, H, E, C, N and Space in the workspace. Turn them off if keys get pressed by accident or you use speech input. Shortcuts with Ctrl keep working. Saved on this device.',
 
   // ── Settings — Notifications ──
   set_notif_title: 'Notifications',
@@ -1209,6 +1213,10 @@ const ar: typeof en = {
   set_ws_view_hint: 'يُطبق عند فتح مستند جديد.',
   set_ws_zoom: 'مستوى التكبير الافتراضي',
   set_ws_zoom_hint: 'مستوى التكبير المستخدم عند فتح مستند لأول مرة.',
+  set_ws_single_keys: 'اختصارات المفتاح الواحد',
+  set_ws_single_keys_on: 'تشغيل',
+  set_ws_single_keys_off: 'إيقاف',
+  set_ws_single_keys_hint: 'P و M و H و E و C و N والمسافة في مساحة العمل. أوقفها إذا كانت المفاتيح تُضغط بالخطأ أو إذا كنت تستخدم الإدخال الصوتي. اختصارات Ctrl تبقى تعمل. يُحفظ على هذا الجهاز.',
 
   // ── Settings — Notifications ──
   set_notif_title: 'الإشعارات',

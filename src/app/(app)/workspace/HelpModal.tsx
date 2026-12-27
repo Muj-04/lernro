@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DialogKeys } from '@/components/DialogKeys';
 import { X } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -120,6 +121,7 @@ export default function HelpModal({ onClose }: { onClose: () => void }) {
     >
       <div
         className="animate-scale-in"
+        role="dialog" aria-modal="true" aria-labelledby="help-modal-title"
         style={{
           width: 460,
           maxHeight: '82vh',
@@ -133,17 +135,19 @@ export default function HelpModal({ onClose }: { onClose: () => void }) {
         }}
         onClick={(e) => e.stopPropagation()}
       >
+        <DialogKeys onClose={onClose} />
         {/* Header */}
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           padding: '14px 18px 0',
           flexShrink: 0,
         }}>
-          <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-1)' }}>
+          <span id="help-modal-title" style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-1)' }}>
             {t('help_title')}
           </span>
           <button
             onClick={onClose}
+            aria-label="Close"
             style={{
               width: 26, height: 26, borderRadius: 4, border: '1px solid transparent',
               background: 'transparent', color: 'var(--text-3)', cursor: 'pointer',
