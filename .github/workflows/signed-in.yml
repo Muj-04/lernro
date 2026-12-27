@@ -1,0 +1,79 @@
+name: Signed-in browser checks
+# A real browser against the built app and a throwaway Supabase that runs
+# inside this job with every migration applied: sign up, sign in, add a
+# document, draw, write a note, bookmark, load the page again, delete the
+# account. Chromium at desktop size and WebKit (the engine behind Safari) at
+# iPad size.
+# Nothing outside the job is touched and no secrets are used: the keys below
+# are the ones the local Supabase makes for itself.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: signed-in-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  signed-in:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.109.1
+      # The config lives in e2e/ so that no supabase/config.toml sits next to
+      # the migrations, where `supabase config push` would send it to the live
+      # project. Here it is put together in a scratch folder.
+      - name: Start a throwaway Supabase with every migration
+        run: |
+          mkdir -p .browser-stack/supabase
+          cp e2e/signed-in/local-supabase.toml .browser-stack/supabase/config.toml
+          cp -r supabase/migrations .browser-stack/supabase/migrations
+          supabase start --workdir .browser-stack
+          supabase status --workdir .browser-stack -o json > .browser-stack/status.json
+          node -e '
+            const status = require("./.browser-stack/status.json");
+            const pick = (...names) => names.map((name) => status[name]).find(Boolean);
+            const env = {
+              NEXT_PUBLIC_SUPABASE_URL: pick("API_URL"),
+              NEXT_PUBLIC_SUPABASE_ANON_KEY: pick("ANON_KEY", "PUBLISHABLE_KEY"),
+              SUPABASE_SERVICE_ROLE_KEY: pick("SERVICE_ROLE_KEY", "SECRET_KEY"),
+            };
+            for (const [name, value] of Object.entries(env)) {
+              if (!value) { console.error(`${name} not found; the status has: ${Object.keys(status).join(", ")}`); process.exit(1); }
+              console.log(`${name}=${value}`);
+            }
+          ' >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Install the test browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: Production build against the local Supabase
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Signed-in browser checks
+        run: npm run test:signed-in
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Keep the report when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-in-report
+          path: |
+            playwright-report-signed-in/
+            test-results-signed-in/
+          retention-days: 7
+      - name: Show the end of the database and auth logs when something failed
+        if: failure()
+        run: |
+          docker ps --format '{{.Names}}' | grep -E 'supabase_(db|auth)_' | while read -r name; do
+            echo "::group::$name"; docker logs "$name" 2>&1 | tail -n 120; echo "::endgroup::"
+          done

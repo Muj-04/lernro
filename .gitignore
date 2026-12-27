@@ -57,4 +57,7 @@ supabase/.temp/
 # Browser test output
 /test-results/
 /playwright-report/
+/test-results-signed-in/
+/playwright-report-signed-in/
+/.browser-stack/
 /blob-report/
