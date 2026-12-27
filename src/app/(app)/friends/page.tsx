@@ -323,7 +323,7 @@ function AddFriendCard({
       )}
 
       {error && (
-        <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--red)' }}>{error}</p>
+        <p role="alert" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--red)' }}>{error}</p>
       )}
     </Card>
   );
