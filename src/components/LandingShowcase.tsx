@@ -92,12 +92,12 @@ export default function LandingShowcase() {
     <>
       <section id="demo" className={styles.section} aria-labelledby="demo-title">
         <div className={ui.container}>
-          <div className={styles.head}>
+          <div className={styles.head} data-reveal="">
             <h2 id="demo-title">The whole study session, in one tab</h2>
             <p className={ui.lead}>Read, annotate, ask AI, make flashcards and study with friends. Here is the real app.</p>
           </div>
 
-          <figure className={styles.demoFrame}>
+          <figure className={styles.demoFrame} data-reveal="">
             <video
               ref={demoRef}
               className={styles.demoVideo}

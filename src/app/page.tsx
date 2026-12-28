@@ -1,6 +1,6 @@
 'use client';
 import { SUPPORT_EMAIL } from '@/lib/contact';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
 import { Instrument_Sans } from 'next/font/google';
 import {
@@ -114,7 +114,7 @@ function NavBar() {
           {/* Auth buttons */}
           <div className={s.navActions}>
             <Link href="/login" className={`${s.btn} ${s.quiet}`}>Sign In</Link>
-            <Link href="/register" className={`${s.btn} ${s.compact}`}>Get Started</Link>
+            <Link href="/register" className={`${s.btn} ${s.primary} ${s.compact}`}>Get Started</Link>
           </div>
         </div>
       </div>
@@ -123,14 +123,28 @@ function NavBar() {
 }
 
 function PricingCard({
-  name, price, sub, features, cta, ctaHref, highlight,
+  name, price, sub, features, cta, ctaHref, highlight, order = 0,
 }: {
+  /** Its place in the row, so the three cards arrive one after another. */
+  order?: number;
   name: string; price: string; sub: string;
   badge?: string; features: string[];
   cta: string; ctaHref: string; highlight?: boolean;
 }) {
+  // A soft light follows the pointer across the card.
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--spot-x', `${e.clientX - box.left}px`);
+    e.currentTarget.style.setProperty('--spot-y', `${e.clientY - box.top}px`);
+  };
+
   return (
-    <div className={s.plan}>
+    <div
+      className={highlight ? `${s.plan} ${s.planFeatured}` : s.plan}
+      onPointerMove={onPointerMove}
+      data-reveal=""
+      style={{ '--reveal-delay': `${order * 110}ms` } as CSSProperties}
+    >
       <h3 className={s.planName}>{name}</h3>
       <p className={s.price}>
         <strong>{price}</strong>
@@ -157,10 +171,43 @@ function PricingCard({
 
 export default function LandingPage() {
   const checking = useAuthRedirect();
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  // Sections rise into place as they scroll into view. Nothing is hidden unless
+  // this runs, and it does not run for visitors who asked for less motion.
+  useEffect(() => {
+    const page = pageRef.current;
+    if (checking || !page) return;
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const timers: number[] = [];
+    const seen = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target as HTMLElement;
+        seen.unobserve(el);
+        el.setAttribute('data-shown', '');
+        // Once it has arrived, hand the element back to its own styles (hover and the rest).
+        timers.push(window.setTimeout(() => {
+          el.removeAttribute('data-reveal');
+          el.removeAttribute('data-shown');
+        }, 1600));
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+
+    page.setAttribute('data-motion', 'on');
+    page.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => seen.observe(el));
+    return () => {
+      seen.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+      page.removeAttribute('data-motion');
+    };
+  }, [checking]);
+
   if (checking) return null;
 
   return (
-    <div className={`${s.page} ${instrumentSans.variable}`} data-scheme="lernro-night">
+    <div ref={pageRef} className={`${s.page} ${instrumentSans.variable}`} data-scheme="lernro-night">
       <NavBar />
 
       <main className={s.main}>
@@ -173,14 +220,14 @@ export default function LandingPage() {
         {/* ══ FEATURES ══ */}
         <section id="features" className={s.features}>
           <div className={`${s.container} ${s.featuresGrid}`}>
-            <div className={s.featuresHead}>
+            <div className={s.featuresHead} data-reveal="">
               <h2>Built for deep studying</h2>
               <p className={s.lead}>Every tool you need to go from passive reading to active learning.</p>
             </div>
 
             <div className={s.rows}>
-              {FEATURES.map((f) => (
-                <div key={f.title} className={s.row}>
+              {FEATURES.map((f, i) => (
+                <div key={f.title} className={s.row} data-reveal="" style={{ '--reveal-delay': `${i * 90}ms` } as CSSProperties}>
                   <h3>{f.icon}{f.title}</h3>
                   <p>{f.desc}</p>
                 </div>
@@ -192,7 +239,7 @@ export default function LandingPage() {
         {/* ══ PRICING ══ */}
         <section id="pricing" className={s.pricing}>
           <div className={s.container}>
-            <div className={s.splitHead}>
+            <div className={s.splitHead} data-reveal="">
               <h2>Start free, scale when ready</h2>
               <p className={s.lead}>The Free plan needs no card. Upgrade any time.</p>
             </div>
@@ -214,6 +261,7 @@ export default function LandingPage() {
                 cta="Start Premium"
                 ctaHref="/register"
                 highlight
+                order={1}
               />
               <PricingCard
                 name="Pro"
@@ -222,6 +270,7 @@ export default function LandingPage() {
                 features={PRO_FEATURES}
                 cta="Start Pro"
                 ctaHref="/register"
+                order={2}
               />
             </div>
 

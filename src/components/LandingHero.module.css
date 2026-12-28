@@ -8,18 +8,43 @@
   min-height: min(100svh, 960px);
   padding-block: calc(var(--nav-h) + var(--space-lg)) var(--space-2xl);
   overflow: hidden;
-  background: linear-gradient(var(--color-paper), var(--color-paper-2));
+  background: var(--color-land);
 }
 
-/* The night: a canvas of slow light over a low, darker land. */
-.night { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.nightCanvas { display: block; width: 100%; height: 100%; }
-.land {
-  position: absolute;
-  inset: 89% 0 0 0;
-  border-top: var(--rule-hair) solid var(--color-rule-2);
-  background: linear-gradient(var(--color-land), var(--color-paper));
+/* The moving background: three drifting lights, a faint dot grid, a canvas of joined points. */
+@property --lp-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.night { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.nightCanvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.lightA, .lightB, .lightC { position: absolute; border-radius: 50%; will-change: transform; }
+.lightA {
+  width: 78vmax; height: 78vmax; left: -26vmax; top: -40vmax;
+  background: radial-gradient(closest-side, var(--aurora-a), transparent);
+  animation: driftA 19s var(--ease-in-out) infinite alternate;
 }
+.lightB {
+  width: 66vmax; height: 66vmax; right: -22vmax; top: -8vmax;
+  background: radial-gradient(closest-side, var(--aurora-b), transparent);
+  animation: driftB 24s var(--ease-in-out) infinite alternate;
+}
+.lightC {
+  width: 58vmax; height: 58vmax; left: 22%; bottom: -38vmax;
+  background: radial-gradient(closest-side, var(--aurora-c), transparent);
+  animation: driftC 28s var(--ease-in-out) infinite alternate;
+}
+@keyframes driftA { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(16vmax, 9vmax, 0) scale(1.18); } }
+@keyframes driftB { from { transform: translate3d(0, 0, 0) scale(1.1); } to { transform: translate3d(-14vmax, 12vmax, 0) scale(0.88); } }
+@keyframes driftC { from { transform: translate3d(-10vmax, 0, 0) scale(0.92); } to { transform: translate3d(12vmax, -10vmax, 0) scale(1.2); } }
+.nightHeld .lightA, .nightHeld .lightB, .nightHeld .lightC { animation-play-state: paused; }
+.dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--glass-edge) 1px, transparent 1.5px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 42%, var(--mask-ink) 0%, transparent 76%);
+  mask-image: radial-gradient(ellipse 70% 62% at 50% 42%, var(--mask-ink) 0%, transparent 76%);
+  opacity: 0.55;
+}
+.fade { position: absolute; inset: 72% 0 0 0; background: linear-gradient(transparent, var(--color-paper)); }
 .nightToggle {
   position: absolute;
   left: var(--gutter);
@@ -46,25 +71,70 @@
   align-items: center;
 }
 .copy { display: grid; gap: var(--space-lg); justify-items: start; }
+/* The page opens in order: headline, sentence, buttons, small print, then the screenshot. */
+.copy > * { animation: rise 900ms var(--ease-out) both; }
+.copy > :nth-child(2) { animation-delay: 110ms; }
+.copy > :nth-child(3) { animation-delay: 220ms; }
+.copy > :nth-child(4) { animation-delay: 330ms; }
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 26px, 0); } to { opacity: 1; transform: none; } }
+.shine {
+  background-image: var(--grad-text);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: shine 7s linear infinite;
+}
+@keyframes shine { from { background-position: 0% 50%; } to { background-position: 220% 50%; } }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
 .terms { color: var(--color-muted); font-size: var(--text-sm); }
 
-/* The real workspace. It is wider than its column and runs off the screen's edge. */
-.screen {
+/* The real workspace. It is wider than its column and runs off the screen's edge.
+   It arrives after the words, floats slowly, glows from behind, and a light runs round its edge. */
+.stage {
+  position: relative;
   width: 125%;
   max-width: 980px;
+  animation: arrive 1100ms var(--ease-out) 260ms both;
+}
+@keyframes arrive { from { opacity: 0; transform: translate3d(0, 40px, 0) scale(0.96); } to { opacity: 1; transform: none; } }
+.glow {
+  position: absolute;
+  inset: -14% -10%;
+  background: radial-gradient(closest-side, var(--color-glow), transparent);
+  animation: breathe 6s var(--ease-in-out) infinite alternate;
+}
+@keyframes breathe { from { opacity: 0.55; transform: scale(0.94); } to { opacity: 1; transform: scale(1.06); } }
+.frame {
+  position: relative;
+  padding: 1.5px;
+  border-radius: calc(var(--radius-card) + 1.5px);
+  background: var(--grad-ring), var(--color-rule);
+  box-shadow: var(--shadow-panel), var(--glow-soft);
+  animation: float 7s var(--ease-in-out) infinite alternate, ring 8s linear infinite;
+}
+@keyframes float { from { transform: translate3d(0, -7px, 0); } to { transform: translate3d(0, 7px, 0); } }
+@keyframes ring { to { --lp-angle: 360deg; } }
+.screen {
   margin: 0;
-  border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-card);
   overflow: hidden;
   background: var(--color-paper-3);
-  box-shadow: var(--shadow-panel);
 }
 .screenImage { display: block; width: 100%; height: auto; }
 
-/* ── The close: the sign-up card, set as a band ── */
-.close { padding-block: var(--section-gap-s); }
+/* ── The close: the sign-up card, a glass panel with a light behind it ── */
+.close { position: relative; padding-block: var(--section-gap-s); overflow: hidden; }
+.close::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 50% 60% at 22% 50%, var(--color-glow-2), transparent);
+  pointer-events: none;
+}
 .closeGrid {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--space-2xl) var(--gap-columns);
@@ -100,13 +170,14 @@
 
 /* On a very wide screen the screenshot would stop short of the edge, so it keeps to the grid. */
 @media (min-width: 100rem) {
-  .screen { width: 100%; }
+  .stage { width: 100%; }
 }
 @media (max-width: 60rem) {
   .hero { min-height: 0; padding-block: calc(var(--nav-h) + var(--space-xl)) var(--space-3xl); }
   .heroGrid, .closeGrid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .screen { width: 100%; max-width: none; }
+  .stage { width: 100%; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nightToggle { display: none; }
+  .lightA, .lightB, .lightC, .glow, .frame, .shine { animation: none; }
 }

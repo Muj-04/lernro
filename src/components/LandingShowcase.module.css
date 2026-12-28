@@ -17,7 +17,7 @@
   border-radius: var(--radius-card);
   overflow: hidden;
   background: var(--color-paper-3);
-  box-shadow: var(--shadow-panel);
+  box-shadow: var(--shadow-panel), var(--glow-soft);
 }
 .demoVideo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .demoBar {
@@ -64,9 +64,9 @@
 .tab:focus-visible, .tabActive:focus-visible, .close:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .tab:disabled, .tabActive:disabled, .close:disabled { opacity: 0.55; cursor: not-allowed; }
 .tabActive {
-  border-color: var(--color-rule);
-  background: linear-gradient(var(--metal-hi), var(--metal-lo));
-  box-shadow: var(--edge-light);
+  border-color: var(--glass-edge-hi);
+  background: var(--color-accent-soft);
+  box-shadow: var(--edge-light), var(--glow-soft);
   color: var(--color-ink);
 }
 .tabActive svg { color: var(--color-accent-lit); }

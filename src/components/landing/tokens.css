@@ -23,6 +23,18 @@
   --color-rule: #2A2E3F; --color-rule-2: #1C2030;
   --color-accent: #7540DF; --color-accent-lit: #B4A1FC; --color-accent-soft: #271F46; --color-accent-ink: #F8F8FE; --color-focus: #C1ADFF;
   --metal-hi: #2C3042; --metal-lo: #1A1D2B;
+  /* Light and glass: the moving background, the glowing controls. */
+  --aurora-a: rgba(117, 64, 223, 0.58); --aurora-b: rgba(139, 92, 246, 0.40); --aurora-c: rgba(201, 82, 226, 0.26);
+  --glass: rgba(255, 255, 255, 0.055); --glass-hi: rgba(255, 255, 255, 0.11); --glass-edge: rgba(255, 255, 255, 0.15); --glass-edge-hi: rgba(193, 173, 255, 0.6);
+  --grad-accent: linear-gradient(135deg, #8452EE 0%, #7540DF 50%, #5A2BC6 100%);
+  --grad-text: linear-gradient(100deg, #EFEBE2 0%, #CDBEFF 30%, #8B5CF6 55%, #CDBEFF 78%, #EFEBE2 100%);
+  --grad-ring: conic-gradient(from var(--lp-angle, 0deg), rgba(139, 92, 246, 0) 0deg, rgba(139, 92, 246, 0) 200deg, #B4A1FC 290deg, #F1EAFF 330deg, rgba(139, 92, 246, 0) 360deg);
+  --sheen: linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.38) 50%, rgba(255, 255, 255, 0) 70%);
+  --glow-accent: 0 10px 30px -8px rgba(117, 64, 223, 0.78);
+  --glow-accent-hi: 0 16px 44px -8px rgba(139, 92, 246, 0.95);
+  --glow-soft: 0 12px 36px -12px rgba(139, 92, 246, 0.45);
+  --color-glow: rgba(139, 92, 246, 0.34); --color-glow-2: rgba(139, 92, 246, 0.14);
+  --spot: rgba(180, 161, 252, 0.16); --mask-ink: #000;
   --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --edge-lit: inset 0 1px 0 rgba(255, 255, 255, 0.24);
   --shadow-part: 0 1px 0 rgba(0, 0, 0, 0.5), 0 10px 18px -6px rgba(0, 0, 0, 0.55);
