@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { FileText, Sparkles, Layers3, Users, Library, Play, X, ArrowRight } from 'lucide-react';
+import { FileText, Sparkles, Layers3, Users, Library, Play, Pause, X } from 'lucide-react';
 import styles from './LandingShowcase.module.css';
+import ui from '@/app/landing.module.css';
 
 const SHOTS = [
   { id: 'workspace', label: 'Workspace', icon: FileText, title: 'Annotate every page', text: 'Highlight, draw with your pen, add text and voice notes right on the PDF. Everything syncs to your account.' },
@@ -19,6 +20,8 @@ const ROTATE_MS = 6000;
 export default function LandingShowcase() {
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
+  const [resting, setResting] = useState(false);
+  const [demoHeld, setDemoHeld] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourEnded, setTourEnded] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -37,7 +40,7 @@ export default function LandingShowcase() {
   useEffect(() => {
     const video = demoRef.current;
     if (!video) return;
-    if (reducedMotion) { video.pause(); return; }
+    if (reducedMotion || demoHeld) { video.pause(); return; }
     // Play only while the demo is on screen, so it costs nothing below the fold.
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) void video.play().catch(() => {});
@@ -45,13 +48,15 @@ export default function LandingShowcase() {
     }, { threshold: 0.25 });
     observer.observe(video);
     return () => observer.disconnect();
-  }, [reducedMotion]);
+  }, [reducedMotion, demoHeld]);
 
+  // The tabs turn by themselves until one is chosen. They wait while the
+  // pointer or the keyboard focus is on them.
   useEffect(() => {
-    if (pinned || reducedMotion) return;
+    if (pinned || resting || reducedMotion) return;
     const timer = setInterval(() => setActive((i) => (i + 1) % SHOTS.length), ROTATE_MS);
     return () => clearInterval(timer);
-  }, [pinned, reducedMotion]);
+  }, [pinned, resting, reducedMotion]);
 
   useEffect(() => {
     if (!tourOpen) return;
@@ -62,37 +67,53 @@ export default function LandingShowcase() {
   }, [tourOpen]);
 
   const shot = SHOTS[active];
+  const turning = !pinned && !resting && !reducedMotion;
 
   return (
     <>
       <section id="demo" className={styles.section} aria-labelledby="demo-title">
-        <div className={styles.head}>
-          <span className={styles.eyebrow}>See it in action</span>
-          <h2 id="demo-title">The whole study session, in one tab</h2>
-          <p>Read, annotate, ask AI, make flashcards and study with friends. Here is the real app.</p>
+        <div className={ui.container}>
+          <div className={styles.head}>
+            <h2 id="demo-title">The whole study session, in one tab</h2>
+            <p className={ui.lead}>Read, annotate, ask AI, make flashcards and study with friends. Here is the real app.</p>
+          </div>
+
+          <figure className={styles.demoFrame}>
+            <video
+              ref={demoRef}
+              className={styles.demoVideo}
+              src="/landing/demo.mp4"
+              poster="/landing/demo-poster.jpg"
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              controls={reducedMotion}
+              aria-label="Short demo of Lernro: annotating a PDF, asking AI for a summary, flashcards, a study room and the library"
+            />
+          </figure>
+
+          <div className={styles.demoBar}>
+            {!reducedMotion && (
+              <button type="button" className={`${ui.btn} ${ui.quiet}`} onClick={() => setDemoHeld((held) => !held)} aria-pressed={demoHeld}>
+                {demoHeld ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+                {demoHeld ? 'Play the demo' : 'Pause the demo'}
+              </button>
+            )}
+            <button type="button" className={`${ui.btn} ${styles.tourButton}`} onClick={() => { setTourEnded(false); setTourOpen(true); }}>
+              <Play size={16} aria-hidden="true" />
+              Watch the 40-second tour <small>with sound</small>
+            </button>
+          </div>
         </div>
 
-        <div className={styles.demoFrame}>
-          <video
-            ref={demoRef}
-            className={styles.demoVideo}
-            src="/landing/demo.mp4"
-            poster="/landing/demo-poster.jpg"
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            controls={reducedMotion}
-            aria-label="Short demo of Lernro: annotating a PDF, asking AI for a summary, flashcards, a study room and the library"
-          />
-        </div>
-
-        <button type="button" className={styles.tourButton} onClick={() => { setTourEnded(false); setTourOpen(true); }}>
-          <span className={styles.playIcon}><Play size={14} fill="currentColor" /></span>
-          Watch the 40-second tour <small>with sound</small>
-        </button>
-
-        <div className={styles.showcase}>
+        <div
+          className={`${ui.container} ${styles.showcase}`}
+          onPointerEnter={() => setResting(true)}
+          onPointerLeave={() => setResting(false)}
+          onFocus={() => setResting(true)}
+          onBlur={() => setResting(false)}
+        >
           <div className={styles.tabs} role="tablist" aria-label="Lernro features">
             {SHOTS.map((s, i) => {
               const Icon = s.icon;
@@ -107,8 +128,8 @@ export default function LandingShowcase() {
                   className={i === active ? styles.tabActive : styles.tab}
                   onClick={() => { setActive(i); setPinned(true); }}
                 >
-                  <Icon size={15} /> {s.label}
-                  {i === active && !pinned && !reducedMotion && <span key={active} className={styles.progress} />}
+                  <Icon size={16} aria-hidden="true" /> {s.label}
+                  {i === active && turning && <span key={active} className={styles.progress} />}
                 </button>
               );
             })}
@@ -119,24 +140,21 @@ export default function LandingShowcase() {
               <h3>{shot.title}</h3>
               <p>{shot.text}</p>
             </div>
-            <div className={styles.browser}>
-              <div className={styles.browserBar}><i /><i /><i /></div>
-              <div className={styles.shotStack}>
-                {SHOTS.map((s, i) => (
-                  <Image
-                    key={s.id}
-                    src={`/landing/shots/${s.id}.webp`}
-                    alt={`${s.label}: ${s.title}`}
-                    width={1600}
-                    height={900}
-                    sizes="(max-width: 900px) 94vw, 980px"
-                    className={i === active ? styles.shotVisible : styles.shot}
-                    loading={i === 0 ? 'eager' : 'lazy'}
-                    aria-hidden={i !== active}
-                  />
-                ))}
-              </div>
-            </div>
+            <figure className={styles.shotStack} data-slot="demo-shots" data-kind="product">
+              {SHOTS.map((s, i) => (
+                <Image
+                  key={s.id}
+                  src={`/landing/shots/${s.id}-view.webp`}
+                  alt={`${s.label}: ${s.title}`}
+                  width={1380}
+                  height={900}
+                  sizes="(max-width: 960px) 94vw, 860px"
+                  className={i === active ? styles.shotVisible : styles.shot}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  aria-hidden={i !== active}
+                />
+              ))}
+            </figure>
           </div>
         </div>
       </section>
@@ -144,13 +162,13 @@ export default function LandingShowcase() {
       {tourOpen && (
         <div className={styles.modal} role="dialog" aria-modal="true" aria-label="Lernro tour video" onClick={() => setTourOpen(false)}>
           <div className={styles.modalBody} onClick={(e) => e.stopPropagation()}>
-            <button type="button" className={styles.close} onClick={() => setTourOpen(false)} aria-label="Close video"><X size={18} /></button>
+            <button type="button" className={styles.close} onClick={() => setTourOpen(false)} aria-label="Close video"><X size={18} aria-hidden="true" /></button>
             <video
               ref={tourRef} src="/landing/tour.mp4" poster="/landing/tour-poster.jpg" controls playsInline className={styles.tourVideo}
               onEnded={() => setTourEnded(true)} onPlay={() => setTourEnded(false)}
             />
             {tourEnded && (
-              <Link href="/register" className={styles.tourCta}>Get Started Free <ArrowRight size={16} /></Link>
+              <Link href="/register" className={`${ui.btn} ${ui.primary} ${styles.tourCta}`}>Get Started Free</Link>
             )}
           </div>
         </div>
