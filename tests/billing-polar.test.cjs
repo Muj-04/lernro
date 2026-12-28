@@ -137,6 +137,24 @@ test('a repeated delivery and an unrelated event change nothing', async () => {
   assert.deepEqual(other.calls, []);
 });
 
+test('events that arrive together wait for each other instead of failing', async () => {
+  let busy = 2; const names = [];
+  const admin = { rpc: async (name) => {
+    names.push(name);
+    if (name === 'claim_billing_reconciliation' && busy-- > 0) return { data: null, error: { message: 'Billing reconciliation busy; retry' } };
+    return { data: name === 'claim_billing_reconciliation' ? { token: 'lease-2' } : null, error: null };
+  } };
+  await applyPolarEvent(admin, event(), 'polar:burst', async () => polarSubscription(), 0);
+  assert.deepEqual(names, ['claim_billing_reconciliation', 'claim_billing_reconciliation', 'claim_billing_reconciliation', 'commit_billing_reconciliation', 'release_billing_reconciliation']);
+  // Still busy after the waits, or any other failure: an error, so Polar delivers again.
+  const stuck = { rpc: async () => ({ data: null, error: { message: 'Billing reconciliation busy; retry' } }) };
+  await assert.rejects(applyPolarEvent(stuck, event(), 'polar:stuck', async () => assert.fail('no lease'), 0), /busy/);
+  let asked = 0;
+  const broken = { rpc: async () => { asked += 1; return { data: null, error: { message: 'connection refused' } }; } };
+  await assert.rejects(applyPolarEvent(broken, event(), 'polar:broken', async () => assert.fail('no lease'), 0), /connection refused/);
+  assert.equal(asked, 1, 'only "busy" is waited for');
+});
+
 test('a subscription that does not fit is refused and the lease is given back', async () => {
   const cases = [
     [polarSubscription({ product_id: '99999999-9999-4999-8999-999999999999' }), /unknown product/],

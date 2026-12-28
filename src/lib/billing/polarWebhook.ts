@@ -15,6 +15,9 @@ const STATUS: Record<string, string> = {
   incomplete_expired: 'incomplete_expired', canceled: 'canceled', paused: 'paused', trial_ended: 'unpaid',
 };
 
+/** Waits between tries for a lease another event holds. Under Polar's 10 second limit in total. */
+const BUSY_WAITS_MS = [400, 900, 1800];
+
 const seconds = (value: unknown) => {
   const ms = typeof value === 'string' ? Date.parse(value) : NaN;
   return Number.isFinite(ms) ? Math.floor(ms / 1000) : null;
@@ -32,16 +35,29 @@ const seconds = (value: unknown) => {
 export async function applyPolarEvent(
   admin: SupabaseClient, event: PolarEvent, eventId: string,
   fetchSubscription: (id: string) => Promise<PolarSubscription> = getPolarSubscription,
+  waitScale = 1,
 ): Promise<void> {
   if (typeof event.type !== 'string' || !event.type.startsWith('subscription.')) return;
   const subscriptionId = event.data?.id;
   if (typeof subscriptionId !== 'string' || !subscriptionId) throw new Error('Subscription ID missing');
-  const { data: lease, error: claimError } = await admin.rpc('claim_billing_reconciliation', {
-    p_subscription_id: subscriptionId, p_event_id: eventId,
-  });
-  if (claimError) throw new Error(`Billing reconciliation failed: ${claimError.message}`);
+  // Polar sends several events for one subscription at the same moment
+  // (created, active, updated). Only one may hold the lease; the others wait
+  // a little instead of failing, because Polar switches an endpoint off after
+  // repeated failures.
+  let lease: { processed?: boolean; token?: string } | null = null;
+  for (let attempt = 0; ; attempt += 1) {
+    const { data, error: claimError } = await admin.rpc('claim_billing_reconciliation', {
+      p_subscription_id: subscriptionId, p_event_id: eventId,
+    });
+    if (!claimError) { lease = data; break; }
+    if (attempt >= BUSY_WAITS_MS.length || !/busy; retry/i.test(claimError.message)) {
+      throw new Error(`Billing reconciliation failed: ${claimError.message}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, BUSY_WAITS_MS[attempt] * waitScale));
+  }
   if (lease?.processed) return;
-  if (!lease?.token) throw new Error('Billing reconciliation lease missing');
+  const token = lease?.token;
+  if (!token) throw new Error('Billing reconciliation lease missing');
   try {
     const sub = await fetchSubscription(subscriptionId);
     if (sub.id !== subscriptionId) throw new Error('Subscription identity mismatch');
@@ -62,13 +78,13 @@ export async function applyPolarEvent(
     const { error } = await admin.rpc('commit_billing_reconciliation', {
       p_event_id: eventId, p_created: seconds(event.timestamp) ?? Math.floor(Date.now() / 1000),
       p_user_id: userId, p_plan: plan, p_customer_id: sub.customer_id, p_subscription_id: subscriptionId,
-      p_status: status, p_token: lease.token, p_subscription_created: created,
+      p_status: status, p_token: token, p_subscription_created: created,
     });
     if (error) throw new Error(`Billing transaction failed: ${error.message}`);
   } finally {
     // If cleanup fails, expiry permits recovery; never hide the original failure.
     try {
-      await admin.rpc('release_billing_reconciliation', { p_subscription_id: subscriptionId, p_token: lease.token });
+      await admin.rpc('release_billing_reconciliation', { p_subscription_id: subscriptionId, p_token: token });
     } catch { /* durable lease expires */ }
   }
 }
