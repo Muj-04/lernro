@@ -63,7 +63,7 @@ export default function TermsPage() {
       <h2>5. Paid plans</h2>
       <ul>
         <li>Prices and what each plan includes are on the <Link href="/pricing">pricing page</Link>.</li>
-        <li>Payments are taken by Stripe.</li>
+        <li>Payments are taken by Polar, the seller of record for paid plans, or by Stripe.</li>
         <li>A paid plan renews automatically, each month or each year, until you cancel it.</li>
         <li>
           You can cancel at any time. If you cannot find how, write to{' '}

@@ -2,6 +2,7 @@ import { apiErrorResponse, bearerToken } from '@/lib/api/request';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
+import { isPolarId, revokePolarSubscription } from '@/lib/billing/polar';
 
 export const runtime = 'nodejs';
 
@@ -91,7 +92,12 @@ async function handlePost(req: NextRequest) {
 
     const stripeSubscriptionId = subscriptionResult.data?.stripe_subscription_id as string | null | undefined;
     const subscriptionStatus = String(subscriptionResult.data?.status ?? '');
-    if (stripeSubscriptionId && !['canceled', 'incomplete_expired'].includes(subscriptionStatus)) {
+    if (isPolarId(stripeSubscriptionId) && !['canceled', 'incomplete_expired'].includes(subscriptionStatus)) {
+      // Bought through Polar: end it there, or the deleted account keeps being billed.
+      if (!process.env.POLAR_ACCESS_TOKEN) throw new Error('subscription cancellation unavailable');
+      try { await revokePolarSubscription(stripeSubscriptionId); }
+      catch { throw new Error('subscription cancellation failed'); }
+    } else if (stripeSubscriptionId && !['canceled', 'incomplete_expired'].includes(subscriptionStatus)) {
       const stripeKey = process.env.STRIPE_SECRET_KEY;
       if (!stripeKey) throw new Error('subscription cancellation unavailable');
       const stripe = new Stripe(stripeKey, { apiVersion: '2026-05-27.dahlia' });

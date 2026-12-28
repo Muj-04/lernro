@@ -1,5 +1,7 @@
 import { apiErrorResponse, readJsonObject } from '@/lib/api/request';
 import { CheckoutUnavailableError, prepareCheckout } from '@/lib/billing/checkout';
+import { polarConfigured } from '@/lib/billing/polar';
+import { openPolarCheckout } from '@/lib/billing/polarCheckout';
 import { resolveAuthUser } from '@/lib/billing/requestUser';
 import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
@@ -42,8 +44,14 @@ export async function POST(req: NextRequest) {
     const email  = authed.email;
 
     const origin = process.env.NEXT_PUBLIC_APP_URL ?? req.nextUrl.origin;
-    const stripe = getStripe();
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+    // Polar takes the payments once its access token is set. The address of
+    // this route stays the same so the pricing page, the rate limit and the
+    // origin check need no change.
+    if (polarConfigured()) {
+      return NextResponse.json(await openPolarCheckout(admin, { id: userId, email }, plan, billing, origin));
+    }
+    const stripe = getStripe();
     const prepared = await prepareCheckout(admin, stripe, { id: userId, email }, plan, billing, origin);
     if ('url' in prepared) return NextResponse.json({ url: prepared.url });
     const { attempt, customerId } = prepared;

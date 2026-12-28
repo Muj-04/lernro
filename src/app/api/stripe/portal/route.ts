@@ -1,4 +1,5 @@
 import { apiErrorResponse, readJsonObject } from '@/lib/api/request';
+import { createPolarPortalUrl, isPolarId } from '@/lib/billing/polar';
 import { resolveAuthUser } from '@/lib/billing/requestUser';
 import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
@@ -32,8 +33,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'There is no paid subscription on this account to manage.' }, { status: 404 });
     }
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2026-05-27.dahlia' });
     const origin = process.env.NEXT_PUBLIC_APP_URL ?? req.nextUrl.origin;
+    // A customer who bought through Polar manages the plan in Polar's portal.
+    if (isPolarId(subscription.stripe_customer_id)) {
+      return NextResponse.json({ url: await createPolarPortalUrl(subscription.stripe_customer_id, `${origin}${returnPath}`) });
+    }
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2026-05-27.dahlia' });
     const portal = await stripe.billingPortal.sessions.create({
       customer: subscription.stripe_customer_id, return_url: `${origin}${returnPath}`,
     });
