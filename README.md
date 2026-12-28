@@ -266,6 +266,9 @@ ANTHROPIC_API_KEY=
 
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
+# Polar takes the payments instead of Stripe once POLAR_ACCESS_TOKEN is set
+POLAR_ACCESS_TOKEN=
+POLAR_WEBHOOK_SECRET=
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 LIVEKIT_API_KEY=
@@ -325,7 +328,7 @@ The screen talks to `/api/moderation/reports`, which checks that table on every 
 2. Set `NEXT_PUBLIC_APP_URL` to the production origin.
 3. Configure Supabase Auth redirect URLs, including `/auth/callback`.
 4. Apply and verify database migrations before deploying application code that depends on them; new migrations go after `20261128000000_baseline_schema.sql`.
-5. Point Stripe webhooks to `/api/stripe/webhook` and configure the signing secret.
+5. Point Stripe webhooks to `/api/stripe/webhook` and configure the signing secret. With Polar: point its webhook to `/api/polar/webhook` (all `subscription.*` events) and set `POLAR_WEBHOOK_SECRET`.
 6. Configure LiveKit credentials if study-room voice chat is enabled.
 7. Run `npm run build` before deployment.
 8. Set `NEXT_PUBLIC_SENTRY_DSN` for Production and Preview. Browser, server and edge error reporting all read it; without it, Sentry is off.

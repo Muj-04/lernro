@@ -10,6 +10,9 @@ function validatePreviewEnvironment(env) {
   for (const [name, prefix] of [['STRIPE_SECRET_KEY', 'sk_test_'], ['NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'pk_test_']]) {
     if (env[name] && !env[name].startsWith(prefix)) throw new Error(`${name} must use Stripe test mode in Preview.`);
   }
+  // A Polar token only works in the environment it was made in, and nothing in
+  // the token says which. Preview must say it uses Polar's sandbox.
+  if (env.POLAR_ACCESS_TOKEN && env.POLAR_SERVER !== 'sandbox') throw new Error('POLAR_ACCESS_TOKEN must be a Polar sandbox token in Preview (set POLAR_SERVER=sandbox).');
   // Legacy service-role JWTs include the project ref. Opaque keys must be
   // configured from staging by the operator; their ownership cannot be decoded.
   const key = env.SUPABASE_SERVICE_ROLE_KEY;

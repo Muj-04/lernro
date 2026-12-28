@@ -47,8 +47,9 @@ export default function PrivacyPage() {
       </p>
       <h3>Payments</h3>
       <p>
-        Payments are handled by Stripe. We receive your plan, its status and a customer number. We never receive
-        or store your card number.
+        Payments are handled by Polar, which sells the paid plans on our behalf, and by Stripe, which processes
+        the card. We receive your plan, its status and a customer number. We never receive or store your card
+        number.
       </p>
       <h3>Technical data</h3>
       <ul>
@@ -81,6 +82,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Supabase: the database, file storage and sign-in.</li>
         <li>Vercel: hosting of the website.</li>
+        <li>Polar: sale of the paid plans, invoices and tax.</li>
         <li>Stripe: payments.</li>
         <li>Anthropic: the AI assistant. Your question and the text of the document you are asking about are sent to it.</li>
         <li>LiveKit: live voice in study rooms.</li>

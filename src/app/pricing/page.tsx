@@ -231,7 +231,7 @@ export default function PricingPage() {
           </section>
 
           <div className="pricing-footnote">
-            <p>Prices shown in USD. Payments are processed securely through Stripe.</p>
+            <p>Prices shown in USD. Payments are processed securely by our payment partner.</p>
             <p>Paid plans can be used on up to {MAX_ACTIVE_DEVICES} devices at the same time. A study room stays open for {ROOM_DURATION_HOURS} hours.</p>
             <a href={`mailto:${SUPPORT_EMAIL}`}>Questions? Contact support <ArrowRight size={13} /></a>
           </div>
