@@ -2,10 +2,10 @@
 import { SUPPORT_EMAIL } from '@/lib/contact';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
-import { Instrument_Sans } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import {
   PenTool, Mic, Users, Sparkles,
-  Check,
+  Check, Highlighter, Languages, Layers3, Library, ListChecks, User,
 } from 'lucide-react';
 import LandingHero, { LandingClose } from '@/components/LandingHero';
 import LandingShowcase from '@/components/LandingShowcase';
@@ -15,11 +15,11 @@ import Wordmark from '@/components/Wordmark';
 import '@/components/landing/tokens.css';
 import s from './landing.module.css';
 
-// The landing page's display face. The body text keeps the app's own face.
-const instrumentSans = Instrument_Sans({
+// The landing page's own face, bold for the headings.
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-instrument',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
@@ -72,6 +72,68 @@ const FREE_FEATURES    = ['Up to 3 documents', '30 MB voice storage', 'All drawi
 const PREMIUM_FEATURES = ['Unlimited documents', '1 GB voice storage', 'All drawing & note tools', 'AI (300 req/month, 40 a day)', 'Study Rooms (5 members)', 'Invite friends to rooms'];
 const PRO_FEATURES     = ['Everything in Premium', '5 GB voice storage', 'AI (1,000 req/month)', 'Study Rooms (20 members)', 'Up to 100 AI requests a day'];
 
+// The strip that slides under the hero: things the app does, nothing more.
+const STRIP = [
+  { icon: PenTool, label: 'PDF annotation' },
+  { icon: Highlighter, label: 'Highlighter and pen' },
+  { icon: Mic, label: 'Voice notes' },
+  { icon: Sparkles, label: 'AI summaries' },
+  { icon: Layers3, label: 'Flashcards' },
+  { icon: ListChecks, label: 'Quizzes' },
+  { icon: Users, label: 'Live study rooms' },
+  { icon: Languages, label: 'Translation' },
+  { icon: Library, label: 'Library' },
+] as const;
+
+// A small moving picture for each feature tile, in the order of FEATURES.
+const TILE_ART = [
+  <div key="page" className={s.artPage}>
+    <span className={s.artTitle} />
+    <span className={s.artLine} />
+    <span className={`${s.artLine} ${s.artMarked}`} />
+    <span className={s.artLine} />
+    <span className={`${s.artLine} ${s.artShort}`} />
+    <svg className={s.artCircle} viewBox="0 0 128 40"><ellipse cx="64" cy="20" rx="60" ry="16" /></svg>
+    <svg className={s.artCheck} viewBox="0 0 34 34"><path d="M4 19 L13 28 L30 6" /></svg>
+  </div>,
+  <div key="voice" className={s.artVoice}>
+    <div className={s.artWave}>
+      {Array.from({ length: 22 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}
+    </div>
+    <span className={s.artRec}>Recording</span>
+  </div>,
+  <div key="room" className={s.artRoom}>
+    <div className={s.artPeople}>
+      <span><User size={26} /></span>
+      <span><User size={26} /></span>
+      <span><User size={26} /></span>
+    </div>
+    <span className={s.artLive}>Live</span>
+    <svg className={s.artPointer} viewBox="0 0 22 22"><path d="M2 2 L20 9 L12 12 L9 20 Z" /></svg>
+    <svg className={`${s.artPointer} ${s.artPointerB}`} viewBox="0 0 22 22"><path d="M2 2 L20 9 L12 12 L9 20 Z" /></svg>
+  </div>,
+  <div key="chat" className={s.artChat}>
+    <span className={s.artAsk}>Explain this concept</span>
+    <span className={s.artAnswer}>
+      <Sparkles size={18} />
+      <i /><i /><i />
+    </span>
+  </div>,
+];
+const TILE_CLASS = [
+  `${s.tileWide} ${s.tileA}`,
+  `${s.tileNarrow} ${s.tileB}`,
+  `${s.tileNarrow} ${s.tileC}`,
+  `${s.tileWide} ${s.tileD}`,
+];
+
+/** A soft light follows the pointer across a card or tile. */
+function moveSpot(e: ReactPointerEvent<HTMLElement>) {
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--spot-x', `${e.clientX - box.left}px`);
+  e.currentTarget.style.setProperty('--spot-y', `${e.clientY - box.top}px`);
+}
+
 const PRODUCT_LINKS = [
   { label: 'Dashboard', href: '/dashboard' },
   { label: 'Workspace', href: '/workspace' },
@@ -96,7 +158,7 @@ function NavBar() {
 
   return (
     <header className={scrolled ? `${s.nav} ${s.navScrolled}` : s.nav}>
-      <div className={`${s.container} ${s.navInner}`}>
+      <div className={s.navInner}>
         {/* Logo */}
         <div className={s.brand}>
           <BrandMark size={34} />
@@ -131,17 +193,10 @@ function PricingCard({
   badge?: string; features: string[];
   cta: string; ctaHref: string; highlight?: boolean;
 }) {
-  // A soft light follows the pointer across the card.
-  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--spot-x', `${e.clientX - box.left}px`);
-    e.currentTarget.style.setProperty('--spot-y', `${e.clientY - box.top}px`);
-  };
-
   return (
     <div
       className={highlight ? `${s.plan} ${s.planFeatured}` : s.plan}
-      onPointerMove={onPointerMove}
+      onPointerMove={moveSpot}
       data-reveal=""
       style={{ '--reveal-delay': `${order * 110}ms` } as CSSProperties}
     >
@@ -207,30 +262,53 @@ export default function LandingPage() {
   if (checking) return null;
 
   return (
-    <div ref={pageRef} className={`${s.page} ${instrumentSans.variable}`} data-scheme="lernro-night">
+    <div ref={pageRef} className={`${s.page} ${jakarta.variable}`} data-scheme="lernro-night">
+      <div className={s.progressBar} aria-hidden="true" />
       <NavBar />
 
       <main className={s.main}>
         {/* HERO */}
         <LandingHero />
 
+        {/* A moving strip of what the app does. The same things are named in the sections below. */}
+        <div className={s.marquee} aria-hidden="true">
+          <div className={s.marqueeTrack}>
+            {[0, 1].map((copy) => (
+              <ul key={copy} className={s.marqueeGroup}>
+                {STRIP.map(({ icon: Icon, label }) => (
+                  <li key={label} className={s.marqueeItem}><Icon size={18} /> {label}</li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+
         {/* DEMO: real product video and screenshots */}
         <LandingShowcase />
 
         {/* ══ FEATURES ══ */}
         <section id="features" className={s.features}>
-          <div className={`${s.container} ${s.featuresGrid}`}>
-            <div className={s.featuresHead} data-reveal="">
+          <div className={s.container}>
+            <div className={s.head} data-reveal="">
               <h2>Built for deep studying</h2>
               <p className={s.lead}>Every tool you need to go from passive reading to active learning.</p>
             </div>
 
-            <div className={s.rows}>
+            <div className={s.bento}>
               {FEATURES.map((f, i) => (
-                <div key={f.title} className={s.row} data-reveal="" style={{ '--reveal-delay': `${i * 90}ms` } as CSSProperties}>
-                  <h3>{f.icon}{f.title}</h3>
-                  <p>{f.desc}</p>
-                </div>
+                <article
+                  key={f.title}
+                  className={`${s.tile} ${TILE_CLASS[i]}`}
+                  onPointerMove={moveSpot}
+                  data-reveal=""
+                  style={{ '--reveal-delay': `${(i % 2) * 110}ms` } as CSSProperties}
+                >
+                  <div className={s.tileArt} aria-hidden="true">{TILE_ART[i]}</div>
+                  <div className={s.tileText}>
+                    <h3>{f.icon}{f.title}</h3>
+                    <p>{f.desc}</p>
+                  </div>
+                </article>
               ))}
             </div>
           </div>
@@ -239,7 +317,7 @@ export default function LandingPage() {
         {/* ══ PRICING ══ */}
         <section id="pricing" className={s.pricing}>
           <div className={s.container}>
-            <div className={s.splitHead} data-reveal="">
+            <div className={s.head} data-reveal="">
               <h2>Start free, scale when ready</h2>
               <p className={s.lead}>The Free plan needs no card. Upgrade any time.</p>
             </div>
