@@ -5,7 +5,7 @@ import styles from './LandingHero.module.css';
 
 // The landing page's moving background.
 //
-// Two layers. Behind: three soft purple lights that drift (plain CSS, moved
+// Two layers. Behind: four soft coloured lights that drift (plain CSS, moved
 // with `transform` only, so the browser does the work on the graphics card).
 // In front: a canvas of small drifting points that join with thin lines when
 // they come close, and reach for the pointer on a computer.
@@ -188,6 +188,7 @@ export default function LandingNight() {
         <div className={styles.lightA} />
         <div className={styles.lightB} />
         <div className={styles.lightC} />
+        <div className={styles.lightD} />
         <div className={styles.dots} />
         <canvas ref={canvasRef} className={styles.nightCanvas} />
         <div className={styles.fade} />

@@ -4,10 +4,10 @@
 
 .head {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: var(--space-lg) var(--gap-columns);
-  align-items: end;
+  gap: var(--space-md);
+  justify-items: center;
   margin-bottom: var(--space-2xl);
+  text-align: center;
 }
 
 /* The recorded demo, across the full width. */
