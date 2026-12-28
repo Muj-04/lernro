@@ -98,6 +98,10 @@
 }
 .cardFoot svg { flex-shrink: 0; }
 
+/* On a very wide screen the screenshot would stop short of the edge, so it keeps to the grid. */
+@media (min-width: 100rem) {
+  .screen { width: 100%; }
+}
 @media (max-width: 60rem) {
   .hero { min-height: 0; padding-block: calc(var(--nav-h) + var(--space-xl)) var(--space-3xl); }
   .heroGrid, .closeGrid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }

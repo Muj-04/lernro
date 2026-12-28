@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import styles from './LandingHero.module.css';
 
 // The landing page's background: the hour most studying happens, drawn as slow
-// light. Ruled lines drift like the lines of a page, one of them carries a
-// highlighter stroke, and a far row of windows stays lit on the horizon.
+// light. Ruled lines drift like the lines of a page, and a far row of windows
+// stays lit on the horizon.
 //
 // Everything moves on sines of one loop phase, so the loop has no seam. The
 // drawing stops when the hero is off screen, when the tab is hidden, when the
@@ -58,7 +58,7 @@ export default function LandingNight() {
     const blocks = Array.from({ length: 9 }, () => 0.04 + random() * 0.92);
     const windows = Array.from({ length: WINDOWS }, (_, i) => ({
       x: blocks[i % blocks.length] + (random() - 0.5) * 0.05,
-      rise: 2 + random() * 15,
+      rise: 1 + random() * 7,
       size: 1.5 + random() * 1.5,
       turns: 1 + Math.floor(random() * 3),
       shift: random() * Math.PI * 2,
@@ -92,19 +92,6 @@ export default function LandingNight() {
         }
         ctx.stroke();
       }
-
-      // One highlighter stroke crosses the page along the fourth line, once a loop.
-      const marked = lines[3];
-      const length = Math.min(width * 0.22, 320);
-      const start = -length + (phase / (Math.PI * 2)) * (width + length * 2);
-      ctx.globalAlpha = 0.1;
-      ctx.lineWidth = 12;
-      ctx.beginPath();
-      for (let x = start; x <= start + length; x += 12) {
-        const y = lineY(marked, x, phase);
-        if (x === start) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
 
       const horizon = height * HORIZON;
       for (const w of windows) {

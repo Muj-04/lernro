@@ -1,6 +1,7 @@
 /* Hallmark · shape: Workbench (swapped from the drawn Map / Diagram: the page has no system to map) · genre: atmospheric · theme: Ribbon (deal 2/3, seed study-web-app-students-620f·e955662c·2026-12-28·r0) · redesign: full
  * hero: Stage (swapped from Counter: the real workspace is the strongest thing the page has) · nav: edge-aligned · footer: colophon block · imagery: screenshots 5, the owner's own captures cropped to the work area · signature: the real workspace standing on a slow night horizon · ribbon: two-in-the-morning, the brand purple as the one lit thing
- * axes: dark/grotesk-sans/brand-purple · posture: restrained · contrast: pass · fold: pass · draw: c7952a · job: sign up · v2.0.0 */
+ * axes: dark/grotesk-sans/brand-purple · posture: restrained · contrast: pass · fold: pass · draw: c7952a · job: sign up · v2.0.0
+ * hero-review: folded into the finish review · finish-review: subagent · 8 findings · 8 resolved · gap: the night ends at the foot of the hero */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a dark study page could be any study app; led with the owner's real annotated lecture page instead of the drawn mock-up and the illustration */
 /* Hallmark · dropped the hero illustration, the four floating tags and the drawn workspace mock-up · 84 and 47a name the mock-up, and the real screenshot now carries the hero */
 /* Hallmark · dropped the four-item value row under the hero · 69 names it: each line repeats a row of the features list */
@@ -286,6 +287,7 @@
 .footerLegal a:hover { color: var(--color-ink); }
 
 @media (max-width: 60rem) {
+  .page h1 { max-width: 22ch; }
   .featuresGrid, .splitHead, .footerTop { grid-template-columns: minmax(0, 1fr); }
   .plans { grid-template-columns: minmax(0, 1fr); }
   .plan, .plan:first-child, .plan:last-child { padding-inline: 0; border-left: 0; border-bottom: var(--rule-hair) solid var(--color-rule); }

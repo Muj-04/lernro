@@ -7,12 +7,14 @@ import { FileText, Sparkles, Layers3, Users, Library, Play, Pause, X } from 'luc
 import styles from './LandingShowcase.module.css';
 import ui from '@/app/landing.module.css';
 
+// The hero and the demo video already show the annotated page, so the tabs
+// open on the screens a visitor has not seen yet.
 const SHOTS = [
-  { id: 'workspace', label: 'Workspace', icon: FileText, title: 'Annotate every page', text: 'Highlight, draw with your pen, add text and voice notes right on the PDF. Everything syncs to your account.' },
-  { id: 'ai_summary', label: 'AI', icon: Sparkles, title: 'Ask AI about the page', text: 'Summarize a page, explain a concept, translate a passage or get quizzed, without leaving your document.' },
   { id: 'flash_a', label: 'Flashcards', icon: Layers3, title: 'Turn pages into flashcards', text: 'Generate a deck from any page, save it, and review it with Again, Hard, Good and Easy.' },
   { id: 'room', label: 'Study Rooms', icon: Users, title: 'Study together, live', text: 'Open a room, share your PDF and draw on the same page with friends in real time.' },
   { id: 'library', label: 'Library', icon: Library, title: 'Every course in one place', text: 'All your documents organized, searchable and ready to pick up where you left off.' },
+  { id: 'workspace', label: 'Workspace', icon: FileText, title: 'Annotate every page', text: 'Highlight, draw with your pen, add text and voice notes right on the PDF. Everything syncs to your account.' },
+  { id: 'ai_summary', label: 'AI', icon: Sparkles, title: 'Ask AI about the page', text: 'Summarize a page, explain a concept, translate a passage or get quizzed, without leaving your document.' },
 ] as const;
 
 const ROTATE_MS = 6000;
@@ -21,12 +23,17 @@ export default function LandingShowcase() {
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
   const [resting, setResting] = useState(false);
-  const [demoHeld, setDemoHeld] = useState(false);
+  // null until the visitor presses the demo's button: until then the demo plays
+  // by itself, except for visitors who asked their device for less motion.
+  const [demoChoice, setDemoChoice] = useState<'play' | 'pause' | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourEnded, setTourEnded] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const demoRef = useRef<HTMLVideoElement>(null);
   const tourRef = useRef<HTMLVideoElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const turnsRef = useRef(0);
+  const demoPlays = demoChoice ? demoChoice === 'play' : !reducedMotion;
 
   // Respect "reduce motion": no autoplaying video and no rotating tabs.
   useEffect(() => {
@@ -40,7 +47,7 @@ export default function LandingShowcase() {
   useEffect(() => {
     const video = demoRef.current;
     if (!video) return;
-    if (reducedMotion || demoHeld) { video.pause(); return; }
+    if (!demoPlays) { video.pause(); return; }
     // Play only while the demo is on screen, so it costs nothing below the fold.
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) void video.play().catch(() => {});
@@ -48,15 +55,27 @@ export default function LandingShowcase() {
     }, { threshold: 0.25 });
     observer.observe(video);
     return () => observer.disconnect();
-  }, [reducedMotion, demoHeld]);
+  }, [demoPlays]);
 
-  // The tabs turn by themselves until one is chosen. They wait while the
-  // pointer or the keyboard focus is on them.
+  // The tabs turn by themselves once through, until one is chosen or the
+  // panel is touched. They wait while the pointer or the keyboard focus is on them.
   useEffect(() => {
     if (pinned || resting || reducedMotion) return;
-    const timer = setInterval(() => setActive((i) => (i + 1) % SHOTS.length), ROTATE_MS);
+    const timer = setInterval(() => {
+      turnsRef.current += 1;
+      if (turnsRef.current >= SHOTS.length) setPinned(true);
+      setActive((i) => (i + 1) % SHOTS.length);
+    }, ROTATE_MS);
     return () => clearInterval(timer);
   }, [pinned, resting, reducedMotion]);
+
+  // On a narrow screen the row of tabs scrolls sideways: keep the open tab in view.
+  useEffect(() => {
+    const row = tabsRef.current;
+    const tab = row?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!row || !tab || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  }, [active]);
 
   useEffect(() => {
     if (!tourOpen) return;
@@ -88,18 +107,15 @@ export default function LandingShowcase() {
               loop
               playsInline
               preload="metadata"
-              controls={reducedMotion}
               aria-label="Short demo of Lernro: annotating a PDF, asking AI for a summary, flashcards, a study room and the library"
             />
           </figure>
 
           <div className={styles.demoBar}>
-            {!reducedMotion && (
-              <button type="button" className={`${ui.btn} ${ui.quiet}`} onClick={() => setDemoHeld((held) => !held)} aria-pressed={demoHeld}>
-                {demoHeld ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-                {demoHeld ? 'Play the demo' : 'Pause the demo'}
-              </button>
-            )}
+            <button type="button" className={`${ui.btn} ${ui.quiet}`} onClick={() => setDemoChoice(demoPlays ? 'pause' : 'play')}>
+              {demoPlays ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+              {demoPlays ? 'Pause the demo' : 'Play the demo'}
+            </button>
             <button type="button" className={`${ui.btn} ${styles.tourButton}`} onClick={() => { setTourEnded(false); setTourOpen(true); }}>
               <Play size={16} aria-hidden="true" />
               Watch the 40-second tour <small>with sound</small>
@@ -111,10 +127,11 @@ export default function LandingShowcase() {
           className={`${ui.container} ${styles.showcase}`}
           onPointerEnter={() => setResting(true)}
           onPointerLeave={() => setResting(false)}
+          onPointerDown={() => setPinned(true)}
           onFocus={() => setResting(true)}
           onBlur={() => setResting(false)}
         >
-          <div className={styles.tabs} role="tablist" aria-label="Lernro features">
+          <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label="Lernro features">
             {SHOTS.map((s, i) => {
               const Icon = s.icon;
               return (
